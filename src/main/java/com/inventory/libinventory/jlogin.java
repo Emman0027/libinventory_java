@@ -6,12 +6,28 @@ package com.inventory.libinventory;
  */
 
 
+import java.awt.Image;
+import java.awt.event.KeyEvent;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
+import org.json.JSONObject;
+import org.mindrot.jbcrypt.BCrypt;
+
 
 public class jlogin extends javax.swing.JFrame {
     public jlogin() {
         initComponents();
        setLocationRelativeTo(null);
+        setLabelIcon();
     }
 
     /**
@@ -43,12 +59,17 @@ public class jlogin extends javax.swing.JFrame {
                 btnacceptActionPerformed(evt);
             }
         });
+        btnaccept.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                btnacceptKeyPressed(evt);
+            }
+        });
 
         lblpass.setText("PASSWORD:");
 
         lblname.setText("USERNAME:");
 
-        txtuser.setFont(new java.awt.Font("Century Gothic", 0, 18)); // NOI18N
+        txtuser.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         txtuser.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtuserActionPerformed(evt);
@@ -91,7 +112,6 @@ public class jlogin extends javax.swing.JFrame {
 
         jpic.setBackground(new java.awt.Color(102, 204, 0));
         jpic.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jpic.setIcon(new javax.swing.ImageIcon("C:\\Users\\user\\Documents\\NetBeansProjects\\libinventory\\src\\main\\java\\com\\inventory\\libinventory\\resources\\plmunbldng2.png")); // NOI18N
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -122,18 +142,63 @@ public class jlogin extends javax.swing.JFrame {
     }//GEN-LAST:event_txtuserActionPerformed
 
     private void btnacceptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnacceptActionPerformed
-        String user = txtuser.getText();
-        String pass = String.valueOf(txtpass.getPassword());
-        if (user.equals("admin") && pass.equals("admin"))
-        {
-            JOptionPane.showMessageDialog(null, "Login Successfuly");
+    String user = txtuser.getText();
+    String pass = String.valueOf(txtpass.getPassword());
+
+    try {
+        // Load MySQL driver
+        Class.forName("com.mysql.cj.jdbc.Driver");
+
+        // Database Connection (XAMPP uses localhost)
+        String url = "jdbc:mysql://localhost:3306/libinven"; // Change to your actual DB name
+        String dbUser = "root";  // XAMPP default user is "root"
+        String dbPass = "";  // XAMPP has no default password, leave it empty
+
+        Connection conn = DriverManager.getConnection(url, dbUser, dbPass);
+        
+        // Query to fetch hashed password
+        String query = "SELECT pass FROM users WHERE user = ?";
+        PreparedStatement pstmt = conn.prepareStatement(query);
+        pstmt.setString(1, user);
+        ResultSet rs = pstmt.executeQuery();
+
+        if (rs.next()) {
+            String hashedPassword = rs.getString("pass");
+
+            // Verify password (if stored using password_hash in PHP)
+            if (verifyPassword(pass, hashedPassword)) {
+                JOptionPane.showMessageDialog(null, "Login Successfully");
+                jdashboard dashboard = new jdashboard();
+                dashboard.setVisible(true);
+                this.dispose();
+            } else {
+                JOptionPane.showMessageDialog(null, "Invalid Credentials!");
+            }
+        } else {
+            JOptionPane.showMessageDialog(null, "User Not Found!");
         }
-        else
-        {
-         JOptionPane.showMessageDialog(null, "Login Failed!");
-        }   
-            
+
+        conn.close();
+    } catch (Exception e) {
+        e.printStackTrace();
+        JOptionPane.showMessageDialog(null, "Database Connection Failed!");
+    }
+
+
     }//GEN-LAST:event_btnacceptActionPerformed
+
+    
+// Password verification using BCrypt (Java needs BCrypt library)
+   private boolean verifyPassword(String inputPassword, String storedHash) {
+    return BCrypt.checkpw(inputPassword, storedHash);
+}
+
+    
+    private void btnacceptKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_btnacceptKeyPressed
+      if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
+        btnaccept.doClick(); // Simulate button click
+    }
+    }//GEN-LAST:event_btnacceptKeyPressed
 
     /**
      * @param args the command line arguments
@@ -147,6 +212,29 @@ public class jlogin extends javax.swing.JFrame {
             }
         });
     }
+private void setLabelIcon() {
+    // Load the image from resources
+    URL imageUrl = getClass().getClassLoader().getResource("plmunbldng2.png");
+
+    if (imageUrl != null) {
+        ImageIcon originalIcon = new ImageIcon(imageUrl);
+
+        // Scale the image to fit JLabel
+        int labelWidth = jpic.getWidth();
+        int labelHeight = jpic.getHeight();
+
+        if (labelWidth > 0 && labelHeight > 0) { // Ensure JLabel has valid dimensions
+            Image scaledImage = originalIcon.getImage().getScaledInstance(labelWidth, labelHeight, Image.SCALE_SMOOTH);
+            ImageIcon scaledIcon = new ImageIcon(scaledImage);
+
+            // Set the new icon
+            jpic.setIcon(scaledIcon);
+        }
+    } else {
+        System.out.println("Error: Image not found!");
+    }
+}
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnaccept;
