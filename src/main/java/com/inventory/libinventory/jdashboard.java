@@ -6,6 +6,20 @@ package com.inventory.libinventory;
 import javax.swing.*;
 import java.awt.*;
 import java.net.URL;
+import javax.swing.table.DefaultTableModel;
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.plot.PiePlot;
+import org.jfree.data.general.DefaultPieDataset;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author user
@@ -17,9 +31,39 @@ public class jdashboard extends javax.swing.JFrame {
      */
     public jdashboard() {
         initComponents();
-         setLocationRelativeTo(null);
+        setLocationRelativeTo(null);
         setLabelIcon();
+        populateTable(); // Populate initial table data
+        updatePieChart(); // Initial Pie Chart
+        updateTableHeaders();
+        // Add Listener to Update Pie Chart When Table Changes
+        DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+        model.addTableModelListener(e -> updatePieChart());
+        
     }
+    
+public class DatabaseConnection {
+    private static final String URL = "jdbc:mysql://localhost:3306/libinven"; // FIXED (removed ';')
+    private static final String USER = "root";
+    private static final String PASSWORD = "";
+
+    public static Connection connectDB() {
+        Connection conn = null;
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver"); // Load MySQL Driver
+            conn = DriverManager.getConnection(URL, USER, PASSWORD);
+            System.out.println("Database Connected!");
+        } catch (ClassNotFoundException e) {
+            System.out.println("MySQL JDBC Driver Not Found!");
+            e.printStackTrace();
+        } catch (SQLException e) {
+            System.out.println("Connection Failed!");
+            e.printStackTrace();
+        }
+        return conn;
+    }
+}
+    
 private void setLabelIcon() {
     // Load the image from resources
     URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.jpg");
@@ -43,6 +87,91 @@ private void setLabelIcon() {
     }
 }
 
+private void updatePieChart() {
+    DefaultPieDataset dataset = new DefaultPieDataset();
+    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+    int rowCount = model.getRowCount();
+
+    // HashMap to count books per category
+    HashMap<String, Integer> categoryCount = new HashMap<>();
+
+    for (int i = 0; i < rowCount; i++) {
+        String category = model.getValueAt(i, 2).toString(); // 'cat' column
+
+        // Increment category count
+        categoryCount.put(category, categoryCount.getOrDefault(category, 0) + 1);
+    }
+
+    // Add counts to Pie Chart dataset
+    for (Map.Entry<String, Integer> entry : categoryCount.entrySet()) {
+        dataset.setValue(entry.getKey(), entry.getValue());
+    }
+
+    // Create Pie Chart
+    JFreeChart chart = ChartFactory.createPieChart("Library Inventory by Category", dataset, true, true, false);
+    ChartPanel chartPanel = new ChartPanel(chart);
+    chartPanel.setPreferredSize(new Dimension(jChartContainer.getWidth(), jChartContainer.getHeight()));
+
+    // Remove old chart and add new one
+    jChartContainer.removeAll();
+    jChartContainer.setLayout(new BorderLayout());
+    jChartContainer.add(chartPanel, BorderLayout.CENTER);
+    jChartContainer.validate();
+    jChartContainer.repaint();
+}
+
+
+
+private void populateTable() {
+    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+    model.setRowCount(0); // Clear existing data
+
+    try (Connection conn = DatabaseConnection.connectDB()) {
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Database Connection Failed!");
+            return;
+        }
+
+        // Query to fetch data from tblbooks
+        String query = "SELECT sn, fd, cat, ad, rm FROM tblbooks"; 
+        PreparedStatement stmt = conn.prepareStatement(query);
+        ResultSet rs = stmt.executeQuery();
+
+        // Debugging: Check if data is coming from the database
+        System.out.println("Fetching Data...");
+
+        // Populate JTable from ResultSet
+        while (rs.next()) {
+            String sn = rs.getString("sn");
+            String fd = rs.getString("fd");
+            String cat = rs.getString("cat");
+            String ad = rs.getString("ad");
+            String rm = rs.getString("rm"); // Remarks column
+
+            System.out.println("Data: " + sn + ", " + fd + ", " + cat + ", " + ad + ", " + rm); // Debugging
+
+            model.addRow(new Object[]{sn, fd, cat, ad, rm});
+        }
+            jTable1.setAutoCreateRowSorter(true);   
+        updatePieChart(); // Refresh Pie Chart after loading data
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        JOptionPane.showMessageDialog(null, "Error fetching data from database!");
+    }
+}
+
+
+
+    
+private void updateTableHeaders() {
+    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+    
+    // Ensure headers match EXACTLY with populateTable() order
+    String[] newColumnNames = {"SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", "REMARKS"};
+    
+    model.setColumnIdentifiers(newColumnNames);
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -61,9 +190,13 @@ private void setLabelIcon() {
         jexit = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
+        jChartContainer = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(51, 204, 0));
+        setResizable(false);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -71,6 +204,8 @@ private void setLabelIcon() {
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
 
         jdash.setText("DASHBOARD");
+        jdash.setEnabled(false);
+        jdash.setFocusable(false);
         jdash.setSelected(true);
 
         jinven.setText("INVENTORY");
@@ -78,6 +213,11 @@ private void setLabelIcon() {
         jtrans.setText("TRANSACTION");
 
         jexit.setText("EXIT");
+        jexit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jexitActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -114,17 +254,57 @@ private void setLabelIcon() {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        jPanel2.setBackground(new java.awt.Color(51, 204, 0));
+        jPanel2.setBackground(new java.awt.Color(255, 255, 255));
+
+        jPanel3.setBackground(new java.awt.Color(0, 153, 0));
+
+        javax.swing.GroupLayout jChartContainerLayout = new javax.swing.GroupLayout(jChartContainer);
+        jChartContainer.setLayout(jChartContainerLayout);
+        jChartContainerLayout.setHorizontalGroup(
+            jChartContainerLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 358, Short.MAX_VALUE)
+        );
+        jChartContainerLayout.setVerticalGroup(
+            jChartContainerLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 270, Short.MAX_VALUE)
+        );
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4", "Title 5"
+            }
+        ));
+        jTable1.setEnabled(false);
+        jScrollPane1.setViewportView(jTable1);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 874, Short.MAX_VALUE)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(17, 17, 17)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 840, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(17, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jChartContainer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(256, 256, 256))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 599, Short.MAX_VALUE)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(12, 12, 12)
+                .addComponent(jChartContainer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(30, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -164,6 +344,13 @@ private void setLabelIcon() {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void jexitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jexitActionPerformed
+            jlogin login = new jlogin();
+                login.setVisible(true);
+                this.dispose();
+ 
+    }//GEN-LAST:event_jexitActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -196,10 +383,13 @@ private void setLabelIcon() {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel jChartContainer;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
     private javax.swing.JButton jdash;
     private javax.swing.JButton jexit;
     private javax.swing.JButton jinven;
