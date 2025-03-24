@@ -23,17 +23,23 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.text.ParseException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.ImageIcon;
+import javax.swing.JFormattedTextField;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import javax.swing.text.MaskFormatter;
 import org.mindrot.jbcrypt.BCrypt;
 
 
 public class jlogin extends javax.swing.JFrame {
       private static int mouseX, mouseY; // Store mouse position
+        private static MaskFormatter usersnum, defaultmask;
         private JFrame frame; // Store the main frame
     public jlogin() {
         initComponents();
@@ -80,10 +86,10 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         txtpass = new javax.swing.JPasswordField();
         lblpass = new javax.swing.JLabel();
         lblname = new javax.swing.JLabel();
-        txtuser = new javax.swing.JTextField();
         btnSwitch = new javax.swing.JButton();
         jtitle = new javax.swing.JLabel();
         btnclose = new javax.swing.JButton();
+        txtuser = new javax.swing.JFormattedTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("LOGIN");
@@ -112,15 +118,9 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
 
         lblname.setText("USERNAME:");
 
-        txtuser.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
-        txtuser.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtuserActionPerformed(evt);
-            }
-        });
-
         btnSwitch.setText("<html><u>Sign Up</u></html>"); // NOI18N
         btnSwitch.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        btnSwitch.setBorderPainted(false);
         btnSwitch.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnSwitch.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -144,42 +144,41 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         jpanel_form.setLayout(jpanel_formLayout);
         jpanel_formLayout.setHorizontalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jpanel_formLayout.createSequentialGroup()
-                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jpanel_formLayout.createSequentialGroup()
-                        .addGap(131, 131, 131)
-                        .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jpanel_formLayout.createSequentialGroup()
-                        .addGap(172, 172, 172)
-                        .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(jpanel_formLayout.createSequentialGroup()
-                .addGap(48, 48, 48)
-                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblname, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblpass, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 81, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(99, 99, 99))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap(407, Short.MAX_VALUE)
                 .addComponent(btnclose))
+            .addGroup(jpanel_formLayout.createSequentialGroup()
+                .addGap(75, 75, 75)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jpanel_formLayout.createSequentialGroup()
+                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jpanel_formLayout.createSequentialGroup()
+                                .addGap(83, 83, 83)
+                                .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jpanel_formLayout.createSequentialGroup()
+                                .addGap(121, 121, 121)
+                                .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblname, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblpass, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jpanel_formLayout.createSequentialGroup()
+                        .addGap(42, 42, 42)
+                        .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         jpanel_formLayout.setVerticalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
                 .addComponent(btnclose)
-                .addGap(20, 20, 20)
+                .addGap(18, 18, 18)
                 .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(lblname)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(23, 23, 23)
+                .addGap(29, 29, 29)
                 .addComponent(lblpass)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -187,7 +186,7 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
                 .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(55, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -204,17 +203,13 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                     .addComponent(jpanel_form, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jpic, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 420, Short.MAX_VALUE))
+                    .addComponent(jpic, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
     
-    private void txtuserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtuserActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtuserActionPerformed
-
     private void btnacceptKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_btnacceptKeyPressed
         if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
             btnaccept.doClick(); // Simulate button click
@@ -242,7 +237,7 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
             String url = "jdbc:mysql://localhost:3306/libinven";
             String dbUser = "root";
             String dbPass = "";
-
+            
             try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
                 String query = "SELECT pass FROM users WHERE user = ?";
                 try (PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -277,7 +272,7 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         String url = "jdbc:mysql://localhost:3306/libinven"; // Change DB name if needed
         String dbUser = "root";  
         String dbPass = "";  
-
+        
         try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
             // Check if username already exists
             String checkUserQuery = "SELECT * FROM users WHERE user = ?";
@@ -321,12 +316,37 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
     }//GEN-LAST:event_btnacceptActionPerformed
 
     private void btnSwitchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSwitchActionPerformed
-    if (btnSwitch.getText().equals("<html><u>Log In</u></html>")) {
-        jtitle.setText("LOG IN");
-        btnSwitch.setText("<html><u>Sign Up</u></html>");
-    } else {
-        jtitle.setText("SIGN UP");
-        btnSwitch.setText("<html><u>Log In</u></html>");
+     try {
+        if (btnSwitch.getText().equals("<html><u>Log In</u></html>")) {
+            jtitle.setText("LOG IN");
+            btnSwitch.setText("<html><u>Sign Up</u></html>");
+
+            // Reset the mask to allow any input (no restriction)
+            MaskFormatter defaultMask = new MaskFormatter();
+            txtuser.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(defaultMask));
+            txtuser.setText(""); // Clear input field
+            txtpass.setText("");
+
+        } else {
+            jtitle.setText("SIGN UP");
+            btnSwitch.setText("<html><u>Log In</u></html>");
+
+            // Set numeric mask (8 digits only)
+            MaskFormatter usersnum = new MaskFormatter("########");
+            usersnum.setPlaceholder(""); // Shows underscores for empty spaces
+            txtuser.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(usersnum));
+            txtuser.setText(""); // Clear input field
+            txtpass.setText("");
+        }
+
+        // Ensure focus is set to the text field and cursor starts at position 0
+        SwingUtilities.invokeLater(() -> {
+            txtuser.requestFocusInWindow();  // Set focus
+            txtuser.setCaretPosition(0);     // Move cursor to start
+        });
+
+    } catch (ParseException ex) {
+        Logger.getLogger(jlogin.class.getName()).log(Level.SEVERE, null, ex);
     }
     }//GEN-LAST:event_btnSwitchActionPerformed
 
@@ -387,7 +407,7 @@ private void setLabelIcon() {
     private javax.swing.JLabel lblname;
     private javax.swing.JLabel lblpass;
     private javax.swing.JPasswordField txtpass;
-    private javax.swing.JTextField txtuser;
+    private javax.swing.JFormattedTextField txtuser;
     // End of variables declaration//GEN-END:variables
 
 }

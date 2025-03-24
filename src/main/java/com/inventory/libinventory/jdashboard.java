@@ -33,9 +33,9 @@ public class jdashboard extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         setLabelIcon();
-        populateTable(); // Populate initial table data
+      
         updatePieChart(); // Initial Pie Chart
-        updateTableHeaders();
+       
         // Add Listener to Update Pie Chart When Table Changes
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
         model.addTableModelListener(e -> updatePieChart());
@@ -89,89 +89,45 @@ private void setLabelIcon() {
 
 private void updatePieChart() {
     DefaultPieDataset dataset = new DefaultPieDataset();
-    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-    int rowCount = model.getRowCount();
-
-    // HashMap to count books per category
-    HashMap<String, Integer> categoryCount = new HashMap<>();
-
-    for (int i = 0; i < rowCount; i++) {
-        String category = model.getValueAt(i, 2).toString(); // 'cat' column
-
-        // Increment category count
-        categoryCount.put(category, categoryCount.getOrDefault(category, 0) + 1);
-    }
-
-    // Add counts to Pie Chart dataset
-    for (Map.Entry<String, Integer> entry : categoryCount.entrySet()) {
-        dataset.setValue(entry.getKey(), entry.getValue());
-    }
-
-    // Create Pie Chart
-    JFreeChart chart = ChartFactory.createPieChart("Library Inventory by Category", dataset, true, true, false);
-    ChartPanel chartPanel = new ChartPanel(chart);
-    chartPanel.setPreferredSize(new Dimension(jChartContainer.getWidth(), jChartContainer.getHeight()));
-
-    // Remove old chart and add new one
-    jChartContainer.removeAll();
-    jChartContainer.setLayout(new BorderLayout());
-    jChartContainer.add(chartPanel, BorderLayout.CENTER);
-    jChartContainer.validate();
-    jChartContainer.repaint();
-}
-
-
-
-private void populateTable() {
-    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-    model.setRowCount(0); // Clear existing data
-
+    
     try (Connection conn = DatabaseConnection.connectDB()) {
         if (conn == null) {
             JOptionPane.showMessageDialog(null, "Database Connection Failed!");
             return;
         }
 
-        // Query to fetch data from tblbooks
-        String query = "SELECT sn, fd, cat, ad, rm FROM tblbooks"; 
+        // SQL Query to get book categories and their counts
+        String query = "SELECT cat, COUNT(*) AS count FROM tblbooks GROUP BY cat";
         PreparedStatement stmt = conn.prepareStatement(query);
         ResultSet rs = stmt.executeQuery();
 
-        // Debugging: Check if data is coming from the database
-        System.out.println("Fetching Data...");
-
-        // Populate JTable from ResultSet
+        // Populate dataset for Pie Chart
         while (rs.next()) {
-            String sn = rs.getString("sn");
-            String fd = rs.getString("fd");
-            String cat = rs.getString("cat");
-            String ad = rs.getString("ad");
-            String rm = rs.getString("rm"); // Remarks column
-
-            System.out.println("Data: " + sn + ", " + fd + ", " + cat + ", " + ad + ", " + rm); // Debugging
-
-            model.addRow(new Object[]{sn, fd, cat, ad, rm});
+            String category = rs.getString("cat");
+            int count = rs.getInt("count");
+            dataset.setValue(category, count);
         }
-            jTable1.setAutoCreateRowSorter(true);   
-        updatePieChart(); // Refresh Pie Chart after loading data
+
+        // Create Pie Chart
+        JFreeChart chart = ChartFactory.createPieChart(
+            "Library Inventory by Category", dataset, true, true, false
+        );
+        ChartPanel chartPanel = new ChartPanel(chart);
+        chartPanel.setPreferredSize(new Dimension(jChartContainer.getWidth(), jChartContainer.getHeight()));
+
+        // Remove old chart and add new one
+        jChartContainer.removeAll();
+        jChartContainer.setLayout(new BorderLayout());
+        jChartContainer.add(chartPanel, BorderLayout.CENTER);
+        jChartContainer.validate();
+        jChartContainer.repaint();
 
     } catch (Exception e) {
         e.printStackTrace();
-        JOptionPane.showMessageDialog(null, "Error fetching data from database!");
+        JOptionPane.showMessageDialog(null, "Error fetching data for Pie Chart!");
     }
 }
 
-
-
-    
-private void updateTableHeaders() {
-    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-    
-    // Ensure headers match EXACTLY with populateTable() order
-    String[] newColumnNames = {"SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", "REMARKS"};
-    
-    model.setColumnIdentifiers(newColumnNames);
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
