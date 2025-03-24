@@ -209,6 +209,11 @@ private void updateTableHeaders() {
         jdash.setSelected(true);
 
         jinven.setText("INVENTORY");
+        jinven.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jinvenActionPerformed(evt);
+            }
+        });
 
         jtrans.setText("TRANSACTION");
 
@@ -350,6 +355,12 @@ private void updateTableHeaders() {
                 this.dispose();
  
     }//GEN-LAST:event_jexitActionPerformed
+
+    private void jinvenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jinvenActionPerformed
+                jinventory inven = new jinventory();
+                inven.setVisible(true);
+                this.dispose();
+    }//GEN-LAST:event_jinvenActionPerformed
 
     /**
      * @param args the command line arguments
