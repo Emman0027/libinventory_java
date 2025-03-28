@@ -42,7 +42,13 @@ public class jinventory extends javax.swing.JFrame {
         updateTableHeaders();
         // Add Listener to Update Pie Chart When Table Changes
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
- 
+         URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
+        if (imageUrl != null) {
+            ImageIcon img = new ImageIcon(imageUrl);
+            setIconImage(img.getImage());
+        } else {
+            System.out.println("Image not found! Check the path.");
+        }
         
     }
     

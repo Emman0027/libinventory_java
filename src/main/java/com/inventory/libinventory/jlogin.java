@@ -7,44 +7,45 @@ package com.inventory.libinventory;
 
 
 import java.awt.Cursor;
+import java.awt.HeadlessException;
 import java.awt.Image;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.text.ParseException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.ImageIcon;
-import javax.swing.JFormattedTextField;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import javax.swing.Timer;
 import javax.swing.text.MaskFormatter;
 import org.mindrot.jbcrypt.BCrypt;
 
 
 public class jlogin extends javax.swing.JFrame {
       private static int mouseX, mouseY; // Store mouse position
-        private static MaskFormatter usersnum, defaultmask;
-        private JFrame frame; // Store the main frame
     public jlogin() {
         initComponents();
        setLocationRelativeTo(null);
         setLabelIcon();
+        setButtonDesign();
+        
+        URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
+        if (imageUrl != null) {
+            ImageIcon img = new ImageIcon(imageUrl);
+            setIconImage(img.getImage());
+        } else {
+            System.out.println("Image not found! Check the path.");
+        }
+
         
       // Add mouse listener to make jpanel_form draggable
 jpanel_form.addMouseListener(new MouseAdapter() {
@@ -90,19 +91,24 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         jtitle = new javax.swing.JLabel();
         btnclose = new javax.swing.JButton();
         txtuser = new javax.swing.JFormattedTextField();
+        btnhide = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("LOGIN");
         setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        setIconImages(null);
         setUndecorated(true);
         setResizable(false);
 
         jpic.setBackground(new java.awt.Color(102, 204, 0));
         jpic.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jpic.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
         jpanel_form.setBackground(new java.awt.Color(255, 255, 255));
+        jpanel_form.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
         btnaccept.setText("ENTER");
+        btnaccept.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         btnaccept.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnacceptActionPerformed(evt);
@@ -111,6 +117,12 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         btnaccept.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
                 btnacceptKeyPressed(evt);
+            }
+        });
+
+        txtpass.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtpassKeyPressed(evt);
             }
         });
 
@@ -132,11 +144,22 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         jtitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jtitle.setText("LOG IN");
 
-        btnclose.setText("X");
+        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         btnclose.setFocusable(false);
+        btnclose.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnclose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btncloseActionPerformed(evt);
+            }
+        });
+
+        btnhide.setToolTipText("");
+        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnhide.setFocusable(false);
+        btnhide.setMargin(new java.awt.Insets(5, 5, 5, 5));
+        btnhide.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnhideActionPerformed(evt);
             }
         });
 
@@ -145,33 +168,36 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         jpanel_formLayout.setHorizontalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                .addContainerGap(407, Short.MAX_VALUE)
-                .addComponent(btnclose))
+                .addContainerGap(385, Short.MAX_VALUE)
+                .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
             .addGroup(jpanel_formLayout.createSequentialGroup()
-                .addGap(75, 75, 75)
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jpanel_formLayout.createSequentialGroup()
+                        .addGap(75, 75, 75)
                         .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblname, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblpass, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jpanel_formLayout.createSequentialGroup()
-                                .addGap(83, 83, 83)
-                                .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jpanel_formLayout.createSequentialGroup()
-                                .addGap(121, 121, 121)
-                                .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblname, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblpass, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(42, 42, 42)
+                                .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE))))
                     .addGroup(jpanel_formLayout.createSequentialGroup()
-                        .addGap(42, 42, 42)
-                        .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(159, 159, 159)
+                        .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jpanel_formLayout.createSequentialGroup()
+                        .addGap(194, 194, 194)
+                        .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
         jpanel_formLayout.setVerticalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                .addComponent(btnclose)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
@@ -182,11 +208,11 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
                 .addComponent(lblpass)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(36, 36, 36)
+                .addGap(18, 18, 18)
                 .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(55, Short.MAX_VALUE))
+                .addContainerGap(73, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -195,21 +221,37 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addComponent(jpic, javax.swing.GroupLayout.PREFERRED_SIZE, 389, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(0, 0, 0)
                 .addComponent(jpanel_form, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addComponent(jpanel_form, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jpic, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jpanel_form, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jpic, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
     
+    private void setButtonDesign(){
+        btnhide.setFocusPainted(false);  // Remove focus border
+        btnhide.setBorderPainted(false); // Remove border
+        btnhide.setContentAreaFilled(false); // Remove background color
+        
+        btnclose.setFocusPainted(false);  // Remove focus border
+        btnclose.setBorderPainted(false); // Remove border
+        btnclose.setContentAreaFilled(false); // Remove background color
+        
+        btnSwitch.setFocusPainted(false);  // Remove focus border
+        btnSwitch.setBorderPainted(false); // Remove border
+        btnSwitch.setContentAreaFilled(false); // Remove background color
+      
+        btnaccept.setFocusPainted(false);  // Remove focus border
+      
+        btnaccept.setContentAreaFilled(false); // Remove background color
+      
+        
+    }
     private void btnacceptKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_btnacceptKeyPressed
         if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
             btnaccept.doClick(); // Simulate button click
@@ -261,7 +303,7 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
                     }
                 }
             }
-        } catch (Exception e) {
+        } catch (HeadlessException | ClassNotFoundException | SQLException e) {
             JOptionPane.showMessageDialog(null, "Database Connection Failed!", "Error", JOptionPane.ERROR_MESSAGE);
         } finally {
             setCursor(Cursor.getDefaultCursor()); // Restore cursor
@@ -306,8 +348,7 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
                 }
             }
         }
-    } catch (Exception e) {
-        e.printStackTrace();
+    } catch (HeadlessException | ClassNotFoundException | SQLException e) {
         JOptionPane.showMessageDialog(null, "Database Connection Failed!", "Error", JOptionPane.ERROR_MESSAGE);
     } finally {
             setCursor(Cursor.getDefaultCursor()); // Restore cursor
@@ -354,6 +395,16 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         this.dispose();
     }//GEN-LAST:event_btncloseActionPerformed
 
+    private void btnhideActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnhideActionPerformed
+         this.setState(JFrame.ICONIFIED);
+    }//GEN-LAST:event_btnhideActionPerformed
+
+    private void txtpassKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtpassKeyPressed
+          if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
+            btnaccept.doClick(); // Simulate button click
+        }
+    }//GEN-LAST:event_txtpassKeyPressed
+
     
 // Password verification using BCrypt (Java needs BCrypt library)
    private boolean verifyPassword(String inputPassword, String storedHash) {
@@ -367,29 +418,42 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
     
     
     public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new jlogin().setVisible(true);
-            }
+        java.awt.EventQueue.invokeLater(() -> {
+            new jlogin().setVisible(true);
         });
     }
 private void setLabelIcon() {
     // Load the image from resources
     URL imageUrl = getClass().getClassLoader().getResource("plmunbldng2.png");
-
+     URL imageUrlc = getClass().getClassLoader().getResource("btnhide.png");
+      URL imageUrlh = getClass().getClassLoader().getResource("btnclose.png");
+        
     if (imageUrl != null) {
         ImageIcon originalIcon = new ImageIcon(imageUrl);
-
+        ImageIcon originalIconc = new ImageIcon(imageUrlc);
+        ImageIcon originalIconh = new ImageIcon(imageUrlh);
+        
         // Scale the image to fit JLabel
         int labelWidth = jpic.getWidth();
         int labelHeight = jpic.getHeight();
-
-        if (labelWidth > 0 && labelHeight > 0) { // Ensure JLabel has valid dimensions
+        int labelWidthc = btnhide.getWidth();
+        int labelHeightc = btnhide.getHeight();
+        int labelWidthh = btnclose.getWidth();
+        int labelHeighth = btnclose.getHeight();
+        
+        if (labelWidth > 0 && labelHeight > 0 && labelWidthh > 0 && labelHeighth > 0 && labelWidthc > 0 && labelHeightc > 0) { // Ensure JLabel has valid dimensions
             Image scaledImage = originalIcon.getImage().getScaledInstance(labelWidth, labelHeight, Image.SCALE_SMOOTH);
             ImageIcon scaledIcon = new ImageIcon(scaledImage);
-
+            Image scaledImagec = originalIconc.getImage().getScaledInstance(labelWidthc, labelHeightc, Image.SCALE_SMOOTH);
+            ImageIcon scaledIconc = new ImageIcon(scaledImagec);
+            Image scaledImageh = originalIconh.getImage().getScaledInstance(labelWidthh, labelHeighth, Image.SCALE_SMOOTH);
+            ImageIcon scaledIconh = new ImageIcon(scaledImageh);
+            
             // Set the new icon
             jpic.setIcon(scaledIcon);
+            btnhide.setIcon(scaledIconc);
+            btnclose.setIcon(scaledIconh);
+            
         }
     } else {
         System.out.println("Error: Image not found!");
@@ -401,6 +465,7 @@ private void setLabelIcon() {
     private javax.swing.JButton btnSwitch;
     private javax.swing.JButton btnaccept;
     private javax.swing.JButton btnclose;
+    private javax.swing.JButton btnhide;
     private javax.swing.JPanel jpanel_form;
     private javax.swing.JLabel jpic;
     private javax.swing.JLabel jtitle;

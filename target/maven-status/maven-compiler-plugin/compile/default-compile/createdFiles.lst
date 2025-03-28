@@ -2,8 +2,11 @@ com\inventory\libinventory\jdashboard$1.class
 com\inventory\libinventory\jdashboard$DatabaseConnection.class
 com\inventory\libinventory\jinventory$2.class
 com\inventory\libinventory\jlogin$3.class
+com\inventory\libinventory\jtransaction$DatabaseConnection.class
 com\inventory\libinventory\jadditem$1.class
+com\inventory\libinventory\jlogin$8.class
 com\inventory\libinventory\jinventory$3.class
+com\inventory\libinventory\jtransaction$3.class
 com\inventory\libinventory\jlogin$5.class
 com\inventory\libinventory\Libinventory.class
 com\inventory\libinventory\jdashboard.class
@@ -12,10 +15,15 @@ com\inventory\libinventory\jinventory$DatabaseConnection.class
 com\inventory\libinventory\jlogin$2.class
 com\inventory\libinventory\jlogin.class
 com\inventory\libinventory\jlogin$7.class
+com\inventory\libinventory\jtransaction.class
 com\inventory\libinventory\jinventory$1.class
+com\inventory\libinventory\jdashboard$5.class
+com\inventory\libinventory\jtransaction$1.class
+com\inventory\libinventory\jdashboard$4.class
 com\inventory\libinventory\jlogin$4.class
 com\inventory\libinventory\jadditem.class
 com\inventory\libinventory\jinventory.class
+com\inventory\libinventory\jtransaction$2.class
 com\inventory\libinventory\jlogin$6.class
 com\inventory\libinventory\jdashboard$2.class
 com\inventory\libinventory\jlogin$1.class
