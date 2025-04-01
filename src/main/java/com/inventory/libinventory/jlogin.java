@@ -94,7 +94,7 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         btnhide = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("LOGIN");
+        setTitle("LibInven");
         setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         setIconImages(null);
         setUndecorated(true);
@@ -195,9 +195,9 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
         jpanel_formLayout.setVerticalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
@@ -229,6 +229,8 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
             .addComponent(jpanel_form, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(jpic, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
+
+        getAccessibleContext().setAccessibleName("login");
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -290,8 +292,9 @@ jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
                             if (verifyPassword(pass, hashedPassword)) {
                                 JOptionPane.showMessageDialog(null, "Login Successful!");
 
+                                String account = txtuser.getText();
                                 // Open Dashboard and close login
-                                jdashboard dashboard = new jdashboard();
+                                jdashboard dashboard = new jdashboard(account);
                                 dashboard.setVisible(true);
                                 this.dispose();
                             } else {
@@ -462,17 +465,17 @@ private void setLabelIcon() {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnSwitch;
-    private javax.swing.JButton btnaccept;
-    private javax.swing.JButton btnclose;
-    private javax.swing.JButton btnhide;
-    private javax.swing.JPanel jpanel_form;
-    private javax.swing.JLabel jpic;
-    private javax.swing.JLabel jtitle;
-    private javax.swing.JLabel lblname;
-    private javax.swing.JLabel lblpass;
-    private javax.swing.JPasswordField txtpass;
-    private javax.swing.JFormattedTextField txtuser;
+    public javax.swing.JButton btnSwitch;
+    public javax.swing.JButton btnaccept;
+    public javax.swing.JButton btnclose;
+    public javax.swing.JButton btnhide;
+    public javax.swing.JPanel jpanel_form;
+    public javax.swing.JLabel jpic;
+    public javax.swing.JLabel jtitle;
+    public javax.swing.JLabel lblname;
+    public javax.swing.JLabel lblpass;
+    public javax.swing.JPasswordField txtpass;
+    public javax.swing.JFormattedTextField txtuser;
     // End of variables declaration//GEN-END:variables
 
 }

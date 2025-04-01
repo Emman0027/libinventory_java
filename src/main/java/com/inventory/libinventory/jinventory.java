@@ -19,6 +19,8 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.table.DefaultTableModel;
@@ -29,17 +31,40 @@ import javax.swing.table.TableCellRenderer;
  * @author user
  */
 public class jinventory extends javax.swing.JFrame {
-
+    private String account;
     /**
      * Creates new form jdashboard
      */
-    public jinventory() {
+    public jinventory(){
+        this.account = "Guest";
+        initComponents();
+        setLocationRelativeTo(null);
+        setLocationRelativeTo(null);
+        setLabelIcon();
+        populateTable(); // Populate initial table data
+        setButtonDesign();
+         updateClock();
+        jaccount.setText("User: " + account);
+       
+        // Add Listener to Update Pie Chart When Table Changes
+         URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
+        if (imageUrl != null) {
+            ImageIcon img = new ImageIcon(imageUrl);
+            setIconImage(img.getImage());
+        } else {
+            System.out.println("Image not found! Check the path.");
+        }
+    }
+    public jinventory(String account) {
+         this.account = account;
         initComponents();
         setLocationRelativeTo(null);
         setLabelIcon();
         populateTable(); // Populate initial table data
-      
-        updateTableHeaders();
+        setButtonDesign();
+         updateClock();
+        jaccount.setText("User: " + account);
+     
         // Add Listener to Update Pie Chart When Table Changes
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
          URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
@@ -50,7 +75,54 @@ public class jinventory extends javax.swing.JFrame {
             System.out.println("Image not found! Check the path.");
         }
         
+        
     }
+    
+    private void updateClock() {
+    // Create a Timer to update every second (1000 ms)
+    Timer timer = new Timer(1000, new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            // Get current date and time
+            SimpleDateFormat formatter = new SimpleDateFormat("hh:mm:ss a");
+            Date now = new Date();
+            String timeString = formatter.format(now);
+
+            // Set time to JLabel
+            lblclock.setText(timeString);
+        }
+    });
+
+    timer.start(); // Start the Timer
+}
+
+    
+   private void setButtonDesign(){
+        btnhide.setFocusPainted(false);  // Remove focus border
+        btnhide.setBorderPainted(false); // Remove border
+        btnhide.setContentAreaFilled(false); // Remove background color
+        
+        btnclose.setFocusPainted(false);  // Remove focus border
+        btnclose.setBorderPainted(false); // Remove border
+        btnclose.setContentAreaFilled(false); // Remove background color
+        
+       
+      
+        jdash.setFocusPainted(false);  // Remove focus border
+        jdash.setContentAreaFilled(false); // Remove background color
+        
+        jinven.setFocusPainted(false);  // Remove focus border
+        jinven.setContentAreaFilled(false); // Remove background color
+        
+        jtrans.setFocusPainted(false);  // Remove focus border
+        jtrans.setContentAreaFilled(false); // Remove background color
+        
+        jexit.setFocusPainted(false);  // Remove focus border
+        jexit.setContentAreaFilled(false); // Remove background color
+        
+        
+    }
+    
     
 public class DatabaseConnection {
     private static final String URL = "jdbc:mysql://localhost:3306/libinven"; // FIXED (removed ';')
@@ -74,35 +146,50 @@ public class DatabaseConnection {
     }
 }
     
-private void setLabelIcon() {
-    // Load the image from resources
-    URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.jpg");
+    private void setLabelIcon() {
+        // Load the image from resources
+        URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
+        URL imageUrlc = getClass().getClassLoader().getResource("btnhide.png");
+          URL imageUrlh = getClass().getClassLoader().getResource("btnclose.png");
+        if (imageUrl != null) {
+            ImageIcon originalIcon = new ImageIcon(imageUrl);
+            ImageIcon originalIconc = new ImageIcon(imageUrlc);
+            ImageIcon originalIconh = new ImageIcon(imageUrlh);
+            // Scale the image to fit JLabel
+            int labelWidth = jLabel1.getWidth();
+            int labelHeight = jLabel1.getHeight();
+            int labelWidthc = btnhide.getWidth();
+            int labelHeightc = btnhide.getHeight();
+            int labelWidthh = btnclose.getWidth();
+            int labelHeighth = btnclose.getHeight();
 
-    if (imageUrl != null) {
-        ImageIcon originalIcon = new ImageIcon(imageUrl);
+            if (labelWidth > 0 && labelHeight > 0 && labelWidthh > 0 && labelHeighth > 0 && labelWidthc > 0 && labelHeightc > 0) { // Ensure JLabel has valid dimensions
+                Image scaledImage = originalIcon.getImage().getScaledInstance(labelWidth, labelHeight, Image.SCALE_SMOOTH);
+                ImageIcon scaledIcon = new ImageIcon(scaledImage);
+                Image scaledImagec = originalIconc.getImage().getScaledInstance(labelWidthc, labelHeightc, Image.SCALE_SMOOTH);
+                ImageIcon scaledIconc = new ImageIcon(scaledImagec);
+                Image scaledImageh = originalIconh.getImage().getScaledInstance(labelWidthh, labelHeighth, Image.SCALE_SMOOTH);
+                ImageIcon scaledIconh = new ImageIcon(scaledImageh);
 
-        // Scale the image to fit JLabel
-        int labelWidth = jLabel1.getWidth();
-        int labelHeight = jLabel1.getHeight();
-
-        if (labelWidth > 0 && labelHeight > 0) { // Ensure JLabel has valid dimensions
-            Image scaledImage = originalIcon.getImage().getScaledInstance(labelWidth, labelHeight, Image.SCALE_SMOOTH);
-            ImageIcon scaledIcon = new ImageIcon(scaledImage);
-
-            // Set the new icon
-            jLabel1.setIcon(scaledIcon);
+                // Set the new icon
+                jLabel1.setIcon(scaledIcon);
+                 btnhide.setIcon(scaledIconc);
+                btnclose.setIcon(scaledIconh);
+            }
+        } else {
+            System.out.println("Error: Image not found!");
         }
-    } else {
-        System.out.println("Error: Image not found!");
     }
-}
 
 
 
 
 private void populateTable() {
-    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-    model.setRowCount(0); // Clear existing data
+    DefaultTableModel model = new DefaultTableModel();
+    model.setDataVector(new Object[][] {}, new Object[] {
+        "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
+        "QUANTITY", "REMARKS", "STUDENT NUMBER", "UPDATE", "DELETE"
+    });
 
     try (Connection conn = DatabaseConnection.connectDB()) {
         if (conn == null) {
@@ -111,46 +198,87 @@ private void populateTable() {
         }
 
         // Query to fetch data from tblbooks
-        String query = "SELECT sn, fd, cat, ad, qt, rm, snum FROM tblbooks"; 
+        String query = "SELECT sn, fd, cat, ad, qt, rm, snum FROM tblbooks";
         PreparedStatement stmt = conn.prepareStatement(query);
         ResultSet rs = stmt.executeQuery();
 
         System.out.println("Fetching Data...");
 
         while (rs.next()) {
-            String sn = rs.getString("sn");
-            String fd = rs.getString("fd");
-            String cat = rs.getString("cat");
-            String ad = rs.getString("ad");
-            int qt = rs.getInt("qt");
-            String rm = rs.getString("rm");
-            String snum = rs.getString("snum");
-
-            System.out.println("Data: " + sn + ", " + fd + ", " + cat + ", " + ad + ", " + qt + ", " + rm + ", " + snum);
-
-            // Add row with placeholder for buttons
-            model.addRow(new Object[]{sn, fd, cat, ad, qt, rm, snum});
+            model.addRow(new Object[]{
+                rs.getString("sn"), rs.getString("fd"), rs.getString("cat"), rs.getString("ad"),
+                rs.getInt("qt"), rs.getString("rm"), rs.getString("snum"), "Update", "Delete"
+            });
         }
-
-        jTable1.setAutoCreateRowSorter(true);
-
-        
     } catch (Exception e) {
-        e.printStackTrace();
         JOptionPane.showMessageDialog(null, "Error fetching data from database!");
     }
+
+    jTable1.setModel(model);
+    
+    // Re-enable sorting
+    jTable1.setAutoCreateRowSorter(true); 
+
+    jTable1.getColumn("UPDATE").setCellRenderer(new ButtonRenderer());
+    jTable1.getColumn("UPDATE").setCellEditor(new ButtonEditor(new JCheckBox(), "Update"));
+    jTable1.getColumn("DELETE").setCellRenderer(new ButtonRenderer());
+    jTable1.getColumn("DELETE").setCellEditor(new ButtonEditor(new JCheckBox(), "Delete"));
 }
 
 
+class ButtonRenderer extends JButton implements TableCellRenderer {
+    public ButtonRenderer() {
+        setOpaque(true);
+    }
 
-    
-private void updateTableHeaders() {
-    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-    
-    // Ensure headers match EXACTLY with populateTable() order
-    String[] newColumnNames = {"SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", "QUANTITY", "REMARKS", "STUDENT NUMBER"};
-    
-    model.setColumnIdentifiers(newColumnNames);
+    @Override
+    public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+        setText((value == null) ? "" : value.toString());
+        return this;
+    }
+}
+
+class ButtonEditor extends DefaultCellEditor {
+    protected JButton button;
+    private String label;
+    private boolean isPushed;
+    private String actionType;
+
+    public ButtonEditor(JCheckBox checkBox, String actionType) {
+        super(checkBox);
+        this.actionType = actionType;
+        button = new JButton(actionType);
+        button.setOpaque(true);
+        button.addActionListener(e -> fireEditingStopped());
+    }
+
+    @Override
+    public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+        label = (value == null) ? "" : value.toString();
+        button.setText(label);
+        isPushed = true;
+        return button;
+    }
+
+    @Override
+    public Object getCellEditorValue() {
+        if (isPushed) {
+            if (actionType.equals("Update")) {
+                System.out.println("Update button clicked");
+                new jadditem().setVisible(true);
+            } else if (actionType.equals("Delete")) {
+                JOptionPane.showMessageDialog(button, "Delete button clicked");
+            }
+        }
+        isPushed = false;
+        return label;
+    }
+
+    @Override
+    public boolean stopCellEditing() {
+        isPushed = false;
+        return super.stopCellEditing();
+    }
 }
 
     /**
@@ -162,86 +290,34 @@ private void updateTableHeaders() {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel2 = new javax.swing.JPanel();
+        jPanel3 = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jaccount = new javax.swing.JLabel();
+        lblclock = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        btnhide = new javax.swing.JButton();
+        btnclose = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jdash = new javax.swing.JButton();
         jinven = new javax.swing.JButton();
         jtrans = new javax.swing.JButton();
         jexit = new javax.swing.JButton();
-        jPanel2 = new javax.swing.JPanel();
-        jPanel3 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jAdd = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("LibInven");
         setBackground(new java.awt.Color(51, 204, 0));
-        setResizable(false);
-
-        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
-        jLabel1.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-
-        jdash.setText("DASHBOARD");
-        jdash.setSelected(true);
-        jdash.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jdashActionPerformed(evt);
-            }
-        });
-
-        jinven.setText("INVENTORY");
-        jinven.setEnabled(false);
-        jinven.setFocusable(false);
-
-        jtrans.setText("TRANSACTION");
-
-        jexit.setText("EXIT");
-        jexit.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jexitActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addContainerGap())
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addGap(0, 16, Short.MAX_VALUE)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jdash, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jinven, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jtrans, javax.swing.GroupLayout.DEFAULT_SIZE, 172, Short.MAX_VALUE)
-                            .addComponent(jexit, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addGap(19, 19, 19))))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(33, 33, 33)
-                .addComponent(jdash, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(37, 37, 37)
-                .addComponent(jinven, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(37, 37, 37)
-                .addComponent(jtrans, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(37, 37, 37)
-                .addComponent(jexit, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
+        setUndecorated(true);
+        setPreferredSize(new java.awt.Dimension(1132, 677));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jPanel2.setPreferredSize(new java.awt.Dimension(1132, 677));
 
         jPanel3.setBackground(new java.awt.Color(0, 153, 0));
+        jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
         jTable1.setFont(new java.awt.Font("Courier New", 0, 12)); // NOI18N
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
@@ -260,14 +336,52 @@ private void updateTableHeaders() {
             new String [] {
                 "Title 1", "Title 2", "Title 3", "Title 4", "Title 5", "Title 6", "Title 7", "Title 8", "Title 9", "Title 10", "Title 11", "Title 12"
             }
-        ));
-        jTable1.setEnabled(false);
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jTable1.setRowMargin(5);
         jScrollPane1.setViewportView(jTable1);
 
-        jAdd.setBackground(new java.awt.Color(255, 255, 102));
-        jAdd.setFont(new java.awt.Font("Courier New", 0, 12)); // NOI18N
-        jAdd.setText("Add New Item");
+        jaccount.setFont(new java.awt.Font("Courier New", 1, 18)); // NOI18N
+        jaccount.setForeground(new java.awt.Color(255, 255, 255));
+        jaccount.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jaccount.setText("account");
+
+        lblclock.setBackground(new java.awt.Color(255, 255, 255));
+        lblclock.setFont(new java.awt.Font("Courier New", 3, 18)); // NOI18N
+        lblclock.setForeground(new java.awt.Color(255, 255, 255));
+        lblclock.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblclock.setText("clock");
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 3, 24)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel2.setText("I N V E N T O R Y");
+
+        btnhide.setToolTipText("");
+        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnhide.setFocusable(false);
+        btnhide.setMargin(new java.awt.Insets(5, 5, 5, 5));
+        btnhide.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnhideActionPerformed(evt);
+            }
+        });
+
+        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnclose.setFocusable(false);
+        btnclose.setMargin(new java.awt.Insets(5, 5, 5, 5));
+        btnclose.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btncloseActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -275,37 +389,133 @@ private void updateTableHeaders() {
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(17, 17, 17)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 840, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(29, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jAdd)
-                .addGap(129, 129, 129))
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jaccount)
+                    .addComponent(lblclock))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 281, Short.MAX_VALUE)
+                .addComponent(jLabel2)
+                .addGap(297, 297, 297)
+                .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(35, 35, 35)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 844, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addComponent(jaccount)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblclock))
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addGap(14, 14, 14)
+                                .addComponent(jLabel2)
+                                .addGap(0, 0, Short.MAX_VALUE)))
+                        .addGap(38, 38, 38))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(100, 100, 100)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 502, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(36, Short.MAX_VALUE))
+        );
+
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        jLabel1.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+
+        jdash.setText("DASHBOARD");
+        jdash.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jdash.setSelected(true);
+        jdash.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jdashActionPerformed(evt);
+            }
+        });
+
+        jinven.setText("INVENTORY");
+        jinven.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jinven.setEnabled(false);
+        jinven.setFocusable(false);
+
+        jtrans.setText("TRANSACTION");
+        jtrans.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jtrans.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jtransActionPerformed(evt);
+            }
+        });
+
+        jexit.setText("EXIT");
+        jexit.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jexit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jexitActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jdash, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jinven, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jtrans, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jexit, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(33, 33, 33)
-                .addComponent(jAdd)
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 495, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(78, Short.MAX_VALUE))
+                .addComponent(jdash, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(37, 37, 37)
+                .addComponent(jinven, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(37, 37, 37)
+                .addComponent(jtrans, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(37, 37, 37)
+                .addComponent(jexit, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(14, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
 
@@ -314,17 +524,15 @@ private void updateTableHeaders() {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(6, 6, 6)
+                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, 1126, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
+
+        getAccessibleContext().setAccessibleName("inventory");
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -337,10 +545,25 @@ private void updateTableHeaders() {
     }//GEN-LAST:event_jexitActionPerformed
 
     private void jdashActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jdashActionPerformed
-                jdashboard dashboard = new jdashboard();
-                dashboard.setVisible(true);
+               // = account;
+               jdashboard dashboard = new jdashboard(account);
+               dashboard.setVisible(true);
                 this.dispose();
     }//GEN-LAST:event_jdashActionPerformed
+
+    private void btnhideActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnhideActionPerformed
+        this.setState(JFrame.ICONIFIED);
+    }//GEN-LAST:event_btnhideActionPerformed
+
+    private void btncloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncloseActionPerformed
+        this.dispose();
+    }//GEN-LAST:event_btncloseActionPerformed
+
+    private void jtransActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtransActionPerformed
+       jtransaction transac = new jtransaction();
+        transac.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_jtransActionPerformed
 
     /**
      * @param args the command line arguments
@@ -375,16 +598,20 @@ private void updateTableHeaders() {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jAdd;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JButton jdash;
-    private javax.swing.JButton jexit;
-    private javax.swing.JButton jinven;
-    private javax.swing.JButton jtrans;
+    public javax.swing.JButton btnclose;
+    public javax.swing.JButton btnhide;
+    public javax.swing.JLabel jLabel1;
+    public javax.swing.JLabel jLabel2;
+    public javax.swing.JPanel jPanel1;
+    public javax.swing.JPanel jPanel2;
+    public javax.swing.JPanel jPanel3;
+    public javax.swing.JScrollPane jScrollPane1;
+    public javax.swing.JTable jTable1;
+    public javax.swing.JLabel jaccount;
+    public javax.swing.JButton jdash;
+    public javax.swing.JButton jexit;
+    public javax.swing.JButton jinven;
+    public javax.swing.JButton jtrans;
+    public javax.swing.JLabel lblclock;
     // End of variables declaration//GEN-END:variables
 }
