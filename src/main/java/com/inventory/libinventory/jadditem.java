@@ -1,13 +1,19 @@
 package com.inventory.libinventory;
 
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
@@ -24,16 +30,17 @@ import javax.swing.text.MaskFormatter;
  * @author user
  */
 public class jadditem extends javax.swing.JFrame {
-
+    private static int mouseX, mouseY; // Store mouse position
     public String sbtring;
-    /**
-     * Creates new form jadditem
-     */
+    public String update;
+    private jinventory inventoryForm;
     public jadditem() {
         
        initComponents(); // Initialize UI components first!
        setLocationRelativeTo(null); // Center window after components are initialized
        this.sbtring = "Guest";
+       
+       
        txtrec.setEditable(false);
        txtrec.setText(sbtring);
    
@@ -52,17 +59,67 @@ public class jadditem extends javax.swing.JFrame {
         } catch (ParseException e) {
             e.printStackTrace();
         }
+        
+         // Add mouse listener to make jpanel_form draggable
+        jPanel2.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
+
+        jPanel2.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel2);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
     }
     
-    public jadditem(String sbtring) {
+    public jadditem(String sbtring, String update,jinventory inventoryForm) {
         initComponents(); // Initialize UI components first!
-        
+        this.update = update;
+        lblForm.setText(update);
         setLocationRelativeTo(null); 
         this.sbtring = sbtring;
         txtrec.setEditable(false);
         txtrec.setText(sbtring);
+        this.inventoryForm = inventoryForm;
+    
        
-        
+    }
+    
+    public jadditem(String update, String sn, String fd, String cat, String ad, String qt, String rm, String snum,Object parent) {
+        initComponents(); // Initialize UI
+        setLocationRelativeTo(null); // Center form
+        this.update = update;
+        // Populate text fields with selected row data
+        lblForm.setText(update);
+        txtsn.setText(sn);
+        txtfd.setText(fd);
+        cbcat.setSelectedItem(cat);
+
+        // Convert String to Date for txtad (date field)
+        try {
+            java.util.Date parsedDate = new SimpleDateFormat("yyyy-MM-dd").parse(ad);
+            txtad.setDate(parsedDate);
+        } catch (ParseException e) {
+        }
+
+        txtqt.setText(qt);
+        cbrm.setSelectedItem(rm);
+        txtrec.setText(snum);
+    }
+
+      public void refreshInventory() {
+        inventoryForm.populateTable();  // Call the populateTable method in jinventory to refresh the data
     }
     
      public class DatabaseConnection {
@@ -98,7 +155,7 @@ public class jadditem extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblForm = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
@@ -125,10 +182,10 @@ public class jadditem extends javax.swing.JFrame {
 
         jPanel2.setBackground(new java.awt.Color(51, 153, 0));
 
-        jLabel1.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel1.setFont(new java.awt.Font("Courier New", 3, 18)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setText("ADD ITEM FORM");
+        lblForm.setBackground(new java.awt.Color(255, 255, 255));
+        lblForm.setFont(new java.awt.Font("Courier New", 3, 18)); // NOI18N
+        lblForm.setForeground(new java.awt.Color(255, 255, 255));
+        lblForm.setText("ADD ITEM FORM");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -136,14 +193,14 @@ public class jadditem extends javax.swing.JFrame {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel1)
+                .addComponent(lblForm)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel1)
+                .addComponent(lblForm)
                 .addContainerGap())
         );
 
@@ -171,8 +228,10 @@ public class jadditem extends javax.swing.JFrame {
 
         txtqt.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#######"))));
 
+        txtrec.setForeground(new java.awt.Color(255, 51, 51));
         txtrec.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#"))));
-        txtrec.setDisabledTextColor(new java.awt.Color(255, 255, 255));
+        txtrec.setText("asdasd");
+        txtrec.setDisabledTextColor(new java.awt.Color(204, 0, 0));
         txtrec.setEnabled(false);
 
         cbcat.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "CITCS: Operating System", "CITCS: Database System", "CITCS: Java", "CITCS: C++", "CTCS: HTML", "CITCS: Introduction to Networks", "CITCS: Digital Design", "Politics", "Economics", "Law", "Criminology", "Goverment", "Psychology", "Sociology", "Biology", "Antropology", "English", "Accounting", "General Education", "Arts", "Mass Cummunication", "Filipino", "Algebra", "Calculus ", "Music", "PE ", "Religion", "Research", "Science", "Physics", "Philippine Literature", "Accounting", " ", " ", " " }));
@@ -320,42 +379,67 @@ public class jadditem extends javax.swing.JFrame {
             // Ensure txtrec is not null before accessing its text
             String recText = (txtrec != null) ? txtrec.getText() : "";
 
-            // Check if Serial Number already exists
-            String checkUserQuery = "SELECT * FROM tblbooks WHERE sn = ?";
-            try (PreparedStatement checkStmt = conn.prepareStatement(checkUserQuery)) {
-                checkStmt.setString(1, txtsn.getText());
-                try (ResultSet rs = checkStmt.executeQuery()) {
-                    if (rs.next()) {
-                        JOptionPane.showMessageDialog(null, "Serial Number already exists!", "Error", JOptionPane.ERROR_MESSAGE);
-                        return;
-                    }
-                    
-                    // Insert new record into the database
-                    String insertQuery = "INSERT INTO tblbooks (fd, sn, cat, qt, ad, rm, snum) VALUES (?, ?, ?, ?, ?, ?, ?)";
-                    try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
-                        insertStmt.setString(1, txtfd.getText());
-                        insertStmt.setString(2, txtsn.getText());
-                        insertStmt.setString(3, cbcat.getSelectedItem().toString());
-                        insertStmt.setInt(4, Integer.parseInt(txtqt.getText())); // Assuming 'qt' is an integer
-                        insertStmt.setDate(5, new java.sql.Date(txtad.getDate().getTime())); // Convert to SQL Date
-                        insertStmt.setString(6, cbrm.getSelectedItem().toString());
-                        insertStmt.setString(7, recText); // Use txtrec safely
+            // Check if the form is for adding a new item or updating an existing one
+            if (update.equals("ADD ITEM FORM")) {
+                // Check if Serial Number already exists
+                String checkUserQuery = "SELECT * FROM tblbooks WHERE sn = ?";
+                try (PreparedStatement checkStmt = conn.prepareStatement(checkUserQuery)) {
+                    checkStmt.setString(1, txtsn.getText());
 
-                        int rowsInserted = insertStmt.executeUpdate();
-                        if (rowsInserted > 0) {
-                            JOptionPane.showMessageDialog(null, "Book added successfully!");
-                            clearFields();
-
-                        } else {
-                            JOptionPane.showMessageDialog(null, "Failed to add book!", "Error", JOptionPane.ERROR_MESSAGE);
+                    try (ResultSet rs = checkStmt.executeQuery()) {
+                        if (rs.next()) {
+                            JOptionPane.showMessageDialog(null, "Serial Number already exists!", "Error", JOptionPane.ERROR_MESSAGE);
+                            return;
                         }
                     }
                 }
+
+                // Insert new record into the database
+                String insertQuery = "INSERT INTO tblbooks (fd, sn, cat, qt, ad, rm, snum) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
+                    insertStmt.setString(1, txtfd.getText());
+                    insertStmt.setString(2, txtsn.getText());
+                    insertStmt.setString(3, cbcat.getSelectedItem().toString());
+                    insertStmt.setInt(4, Integer.parseInt(txtqt.getText())); // Assuming 'qt' is an integer
+                    insertStmt.setDate(5, new java.sql.Date(txtad.getDate().getTime())); // Convert to SQL Date
+                    insertStmt.setString(6, cbrm.getSelectedItem().toString());
+                    insertStmt.setString(7, recText); // Use txtrec safely
+
+                    int rowsInserted = insertStmt.executeUpdate();
+                    if (rowsInserted > 0) {
+                        JOptionPane.showMessageDialog(null, "Book added successfully!");
+                        clearFields();
+                        refreshInventory();
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Failed to add book!", "Error", JOptionPane.ERROR_MESSAGE);
+                    }
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(null, "Invalid number format for quantity!", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            } else if (update.equals("UPDATE ITEM FORM")) {
+                // Update the record if the form is for updating an existing item
+                String updateQuery = "UPDATE tblbooks SET fd = ?, cat = ?, qt = ?, ad = ?, rm = ?, snum = ? WHERE sn = ?";
+                try (PreparedStatement updateStmt = conn.prepareStatement(updateQuery)) {
+                    updateStmt.setString(1, txtfd.getText());
+                    updateStmt.setString(2, cbcat.getSelectedItem().toString());
+                    updateStmt.setInt(3, Integer.parseInt(txtqt.getText())); // Assuming 'qt' is an integer
+                    updateStmt.setDate(4, new java.sql.Date(txtad.getDate().getTime())); // Convert to SQL Date
+                    updateStmt.setString(5, cbrm.getSelectedItem().toString());
+                    updateStmt.setString(6, recText); // Use txtrec safely
+                    updateStmt.setString(7, txtsn.getText()); // Match with Serial Number to identify the record
+
+                    int rowsUpdated = updateStmt.executeUpdate();
+                    if (rowsUpdated > 0) {
+                        JOptionPane.showMessageDialog(null, "Book updated successfully!");
+                        refreshInventory();
+                        this.dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Failed to update book!", "Error", JOptionPane.ERROR_MESSAGE);
+                    }
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(null, "Invalid number format for quantity!", "Error", JOptionPane.ERROR_MESSAGE);
+                }
             }
-
-
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(null, "Invalid number format for quantity!", "Error", JOptionPane.ERROR_MESSAGE);
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         } catch (Exception e) {
@@ -415,7 +499,6 @@ public class jadditem extends javax.swing.JFrame {
     public javax.swing.JButton btncancel;
     public javax.swing.JComboBox<String> cbcat;
     public javax.swing.JComboBox<String> cbrm;
-    public javax.swing.JLabel jLabel1;
     public javax.swing.JLabel jLabel2;
     public javax.swing.JLabel jLabel3;
     public javax.swing.JLabel jLabel4;
@@ -426,6 +509,7 @@ public class jadditem extends javax.swing.JFrame {
     public javax.swing.JPanel jPanel1;
     public javax.swing.JPanel jPanel2;
     public javax.swing.JScrollPane jScrollPane1;
+    public javax.swing.JLabel lblForm;
     public com.toedter.calendar.JDateChooser txtad;
     public javax.swing.JTextArea txtfd;
     public javax.swing.JFormattedTextField txtqt;

@@ -48,26 +48,26 @@ public class jlogin extends javax.swing.JFrame {
 
         
       // Add mouse listener to make jpanel_form draggable
-jpanel_form.addMouseListener(new MouseAdapter() {
-    @Override
-    public void mousePressed(MouseEvent e) {
-        mouseX = e.getX();
-        mouseY = e.getY();
-    }
-});
+        jpanel_form.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
 
-jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
-    @Override
-    public void mouseDragged(MouseEvent e) {
-        // Get the parent JFrame
-        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jpanel_form);
-        if (frame != null) { // Ensure frame exists
-            int x = frame.getLocation().x + e.getX() - mouseX;
-            int y = frame.getLocation().y + e.getY() - mouseY;
-            frame.setLocation(x, y);
-        }
-    }
-});
+        jpanel_form.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jpanel_form);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
 
     }
 

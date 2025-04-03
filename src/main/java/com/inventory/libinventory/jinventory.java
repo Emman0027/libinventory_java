@@ -8,6 +8,9 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -28,7 +31,7 @@ import javax.swing.table.TableRowSorter;
 public class jinventory extends javax.swing.JFrame {
     private final String account;
     private TableRowSorter<DefaultTableModel> rowSorter;
-
+    private static int mouseX, mouseY; // Store mouse position
     /**
      * Creates new form jdashboard
      */
@@ -70,7 +73,27 @@ public class jinventory extends javax.swing.JFrame {
         }
         });
         
-        
+         // Add mouse listener to make jpanel_form draggable
+        jPanel3.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
+
+        jPanel3.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel3);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
     }
     public jinventory(String account) {
         this.account = account;
@@ -107,7 +130,28 @@ public class jinventory extends javax.swing.JFrame {
             filterTable();
         }
         });
+        
+        // Add mouse listener to make jpanel_form draggable
+        jPanel3.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
 
+        jPanel3.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel3);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
     }
     
     
@@ -221,46 +265,51 @@ public class jinventory extends javax.swing.JFrame {
 
 
 
-    private void populateTable() {
-        DefaultTableModel model = new DefaultTableModel();
-        model.setDataVector(new Object[][] {}, new Object[] {
-            "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
-            "QUANTITY", "REMARKS", "STUDENT NUMBER", "UPDATE", "DELETE"
-        });
+   public void populateTable() {
+    DefaultTableModel model = new DefaultTableModel();
+    model.setDataVector(new Object[][] {}, new Object[] {
+        "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
+        "QUANTITY", "REMARKS", "STUDENT NUMBER", "UPDATE", "DELETE"
+    });
 
-        try (Connection conn = DatabaseConnection.connectDB()) {
-            if (conn == null) {
-                JOptionPane.showMessageDialog(null, "Database Connection Failed!");
-                return;
-            }
-
-            // Query to fetch data from tblbooks
-            String query = "SELECT sn, fd, cat, ad, qt, rm, snum FROM tblbooks";
-            PreparedStatement stmt = conn.prepareStatement(query);
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                model.addRow(new Object[]{
-                    rs.getString("sn"), rs.getString("fd"), rs.getString("cat"), rs.getString("ad"),
-                    rs.getInt("qt"), rs.getString("rm"), rs.getString("snum"), "Update", "Delete"
-                });
-            }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Error fetching data from database!");
+    try (Connection conn = DatabaseConnection.connectDB()) {
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Database Connection Failed!");
+            return;
         }
 
-        tbldata.setModel(model);
+        // Query to fetch data from tblbooks
+        String query = "SELECT sn, fd, cat, ad, qt, rm, snum FROM tblbooks";
+        PreparedStatement stmt = conn.prepareStatement(query);
+        ResultSet rs = stmt.executeQuery();
 
-        // Enable sorting
-        tbldata.setAutoCreateRowSorter(true); 
-        rowSorter = new TableRowSorter<>(model);
-        tbldata.setRowSorter(rowSorter); // Attach row sorter to JTable
-
-        tbldata.getColumn("UPDATE").setCellRenderer(new ButtonRenderer());
-        tbldata.getColumn("UPDATE").setCellEditor(new ButtonEditor(new JCheckBox(), "Update"));
-        tbldata.getColumn("DELETE").setCellRenderer(new ButtonRenderer());
-        tbldata.getColumn("DELETE").setCellEditor(new ButtonEditor(new JCheckBox(), "Delete"));
+        while (rs.next()) {
+            model.addRow(new Object[]{
+                rs.getString("sn"), rs.getString("fd"), rs.getString("cat"), rs.getString("ad"),
+                rs.getInt("qt"), rs.getString("rm"), rs.getString("snum"), "Update", "Delete"
+            });
+        }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, "Error fetching data from database!");
     }
+
+    tbldata.setModel(model);
+
+    // Enable sorting
+    tbldata.setAutoCreateRowSorter(true);
+    rowSorter = new TableRowSorter<>(model);
+    tbldata.setRowSorter(rowSorter); // Attach row sorter to JTable
+
+    // Use column indices instead of column names
+    int updateColumnIndex = 7; // "UPDATE" is at index 7
+    int deleteColumnIndex = 8; // "DELETE" is at index 8
+
+    tbldata.getColumnModel().getColumn(updateColumnIndex).setCellRenderer(new ButtonRenderer());
+    tbldata.getColumnModel().getColumn(updateColumnIndex).setCellEditor(new ButtonEditor(new JCheckBox(), "Update", tbldata, this));
+
+    tbldata.getColumnModel().getColumn(deleteColumnIndex).setCellRenderer(new ButtonRenderer());
+    tbldata.getColumnModel().getColumn(deleteColumnIndex).setCellEditor(new ButtonEditor(new JCheckBox(), "Delete", tbldata, this));
+}
 
 
 class ButtonRenderer extends JButton implements TableCellRenderer {
@@ -280,10 +329,14 @@ class ButtonEditor extends DefaultCellEditor {
     private String label;
     private boolean isPushed;
     private final String actionType;
+    private final JTable table;  // Reference to JTable
+    private final Object parent; // Reference to the parent object (jinventory)
 
-    public ButtonEditor(JCheckBox checkBox, String actionType) {
+    public ButtonEditor(JCheckBox checkBox, String actionType, JTable table, Object parent) {
         super(checkBox);
         this.actionType = actionType;
+        this.table = table;
+        this.parent = parent; // Store the parent reference (jinventory instance)
         button = new JButton(actionType);
         button.setOpaque(true);
         button.addActionListener(e -> fireEditingStopped());
@@ -300,11 +353,24 @@ class ButtonEditor extends DefaultCellEditor {
     @Override
     public Object getCellEditorValue() {
         if (isPushed) {
-            if (actionType.equals("Update")) {
-                System.out.println("Update button clicked");
-                new jadditem().setVisible(true);
+            int selectedRow = table.getSelectedRow(); // Get selected row
+
+            if (actionType.equals("Update") && selectedRow != -1) {
+                // Retrieve values from the selected row
+                String sn = table.getValueAt(selectedRow, 0).toString();
+                String fd = table.getValueAt(selectedRow, 1).toString();
+                String cat = table.getValueAt(selectedRow, 2).toString();
+                String ad = table.getValueAt(selectedRow, 3).toString();
+                String qt = table.getValueAt(selectedRow, 4).toString();
+                String rm = table.getValueAt(selectedRow, 5).toString();
+                String snum = table.getValueAt(selectedRow, 6).toString();
+
+                // Open jadditem form and pass data + parent (jinventory) reference
+                jadditem additem = new jadditem("UPDATE ITEM FORM", sn, fd, cat, ad, qt, rm, snum, parent);
+                additem.setVisible(true);
             } else if (actionType.equals("Delete")) {
                 JOptionPane.showMessageDialog(button, "Delete button clicked");
+                // Implement your delete logic here
             }
         }
         isPushed = false;
@@ -662,8 +728,8 @@ class ButtonEditor extends DefaultCellEditor {
     private void btnaddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnaddActionPerformed
         String sbtring = jaccount.getText().replace("User: ", "");
         System.out.println(sbtring);
-        
-        jadditem additem = new jadditem(sbtring);
+        String update = "ADD ITEM FORM";
+        jadditem additem = new jadditem(sbtring, update, this);
         additem.setVisible(true);
         
     }//GEN-LAST:event_btnaddActionPerformed

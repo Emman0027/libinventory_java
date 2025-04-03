@@ -7,6 +7,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.net.URL;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -27,7 +30,7 @@ import org.jfree.data.category.DefaultCategoryDataset;
  * @author user
  */
 public class jdashboard extends javax.swing.JFrame {
-
+    private static int mouseX, mouseY; // Store mouse position
     private final String account; // Store the received data
     
       // Default Constructor (Needed for Other Calls)
@@ -43,13 +46,35 @@ public class jdashboard extends javax.swing.JFrame {
         setButtonDesign();
          updateClock();
           
-         URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
+        URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
         if (imageUrl != null) {
             ImageIcon img = new ImageIcon(imageUrl);
             setIconImage(img.getImage());
         } else {
             System.out.println("Image not found! Check the path.");
         }
+        
+         // Add mouse listener to make jpanel_form draggable
+        jPanel3.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
+
+        jPanel3.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel3);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
 
     }
     
@@ -75,7 +100,27 @@ public class jdashboard extends javax.swing.JFrame {
             System.out.println("Image not found! Check the path.");
         }
         
-        
+        // Add mouse listener to make jpanel_form draggable
+        jPanel3.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
+
+        jPanel3.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel3);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
     }
 
     
