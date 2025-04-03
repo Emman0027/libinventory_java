@@ -28,7 +28,7 @@ import org.jfree.data.category.DefaultCategoryDataset;
  */
 public class jdashboard extends javax.swing.JFrame {
 
-    private String account; // Store the received data
+    private final String account; // Store the received data
     
       // Default Constructor (Needed for Other Calls)
     public jdashboard() {
@@ -64,8 +64,9 @@ public class jdashboard extends javax.swing.JFrame {
         updatePieChart();
         updateText();
         setButtonDesign();
-         updateClock();
-          
+        updateClock();
+        addClickListener();
+        
          URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
         if (imageUrl != null) {
             ImageIcon img = new ImageIcon(imageUrl);
@@ -77,19 +78,18 @@ public class jdashboard extends javax.swing.JFrame {
         
     }
 
+    
+    
     private void updateClock() {
     // Create a Timer to update every second (1000 ms)
-    Timer timer = new Timer(1000, new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            // Get current date and time
-            SimpleDateFormat formatter = new SimpleDateFormat("hh:mm:ss a");
-            Date now = new Date();
-            String timeString = formatter.format(now);
-
-            // Set time to JLabel
-            lblclock.setText(timeString);
-        }
+    Timer timer = new Timer(1000, (ActionEvent e) -> {
+        // Get current date and time
+        SimpleDateFormat formatter = new SimpleDateFormat("hh:mm:ss a");
+        Date now = new Date();
+        String timeString = formatter.format(now);
+        
+        // Set time to JLabel
+        lblclock.setText(timeString);
     });
 
     timer.start(); // Start the Timer
@@ -166,7 +166,7 @@ public class jdashboard extends javax.swing.JFrame {
             // Sum total books
             totalBooks += count;
 
-            // Categorize counts based on 'rm' values
+            // Categorize counts based on Remarks values
             if ("AVAILABLE".equalsIgnoreCase(remark)) {
                 availableBooks = count;
             } else if ("BORROWED".equalsIgnoreCase(remark)) {
@@ -187,6 +187,7 @@ public class jdashboard extends javax.swing.JFrame {
     }
     }
 
+     
 
     private void setLabelIcon() {
     // Load the image from resources
@@ -198,8 +199,8 @@ public class jdashboard extends javax.swing.JFrame {
         ImageIcon originalIconc = new ImageIcon(imageUrlc);
         ImageIcon originalIconh = new ImageIcon(imageUrlh);
         // Scale the image to fit JLabel
-        int labelWidth = jLabel1.getWidth();
-        int labelHeight = jLabel1.getHeight();
+        int labelWidth = jlogo.getWidth();
+        int labelHeight = jlogo.getHeight();
         int labelWidthc = btnhide.getWidth();
         int labelHeightc = btnhide.getHeight();
         int labelWidthh = btnclose.getWidth();
@@ -214,7 +215,7 @@ public class jdashboard extends javax.swing.JFrame {
             ImageIcon scaledIconh = new ImageIcon(scaledImageh);
             
             // Set the new icon
-            jLabel1.setIcon(scaledIcon);
+            jlogo.setIcon(scaledIcon);
              btnhide.setIcon(scaledIconc);
             btnclose.setIcon(scaledIconh);
         }
@@ -251,7 +252,7 @@ public class jdashboard extends javax.swing.JFrame {
         ChartPanel chartPanel = new ChartPanel(chart);
         chartPanel.setPreferredSize(new Dimension(jChartContainer.getWidth(), jChartContainer.getHeight()));
 
-        // Remove old chart and add new one
+       
         jChartContainer.removeAll();
         jChartContainer.setLayout(new BorderLayout());
         jChartContainer.add(chartPanel, BorderLayout.CENTER);
@@ -302,7 +303,7 @@ public class jdashboard extends javax.swing.JFrame {
         ChartPanel chartPanel = new ChartPanel(lineChart);
         chartPanel.setPreferredSize(new Dimension(jLineChartContainer.getWidth(), jLineChartContainer.getHeight()));
 
-        // Remove old chart and add new one
+
         jLineChartContainer.removeAll();
         jLineChartContainer.setLayout(new BorderLayout());
         jLineChartContainer.add(chartPanel, BorderLayout.CENTER);
@@ -349,7 +350,7 @@ public class jdashboard extends javax.swing.JFrame {
         lblclock = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        jlogo = new javax.swing.JLabel();
         jdash = new javax.swing.JButton();
         jinven = new javax.swing.JButton();
         jtrans = new javax.swing.JButton();
@@ -697,8 +698,13 @@ public class jdashboard extends javax.swing.JFrame {
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
-        jLabel1.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jlogo.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        jlogo.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jlogo.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jlogoMouseClicked(evt);
+            }
+        });
 
         jdash.setText("DASHBOARD");
         jdash.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
@@ -738,7 +744,7 @@ public class jdashboard extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jlogo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addContainerGap())
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                         .addGap(0, 4, Short.MAX_VALUE)
@@ -753,7 +759,7 @@ public class jdashboard extends javax.swing.JFrame {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(24, 24, 24)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jlogo, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(33, 33, 33)
                 .addComponent(jdash, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(37, 37, 37)
@@ -796,7 +802,7 @@ public class jdashboard extends javax.swing.JFrame {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         getAccessibleContext().setAccessibleName("dashboard");
@@ -832,15 +838,32 @@ public class jdashboard extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_jtransActionPerformed
 
+     private void addClickListener() {
+        jlogo.setFocusable(true);
+        jlogo.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jlogoMouseClicked(evt);
+            }
+        });
+    }
+    
+    private void jlogoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jlogoMouseClicked
+          System.out.println("jLabel clicked!");
+          
+        if (account.equals("admin")) {
+            System.out.println("Condition met: Opening jadmin");
+            jadmin admin = new jadmin();
+            admin.setVisible(true);
+            this.dispose();
+        }
+    }//GEN-LAST:event_jlogoMouseClicked
+
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
+       
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -851,11 +874,7 @@ public class jdashboard extends javax.swing.JFrame {
         } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(jdashboard.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
         
-        //</editor-fold>
-
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
@@ -872,7 +891,6 @@ public class jdashboard extends javax.swing.JFrame {
     public javax.swing.JLabel itotal;
     public javax.swing.JLabel iunavail;
     public javax.swing.JPanel jChartContainer;
-    public javax.swing.JLabel jLabel1;
     public javax.swing.JLabel jLabel12;
     public javax.swing.JLabel jLabel2;
     public javax.swing.JLabel jLabel4;
@@ -894,6 +912,7 @@ public class jdashboard extends javax.swing.JFrame {
     public javax.swing.JButton jdash;
     public javax.swing.JButton jexit;
     public javax.swing.JButton jinven;
+    public javax.swing.JLabel jlogo;
     public javax.swing.JButton jtrans;
     public javax.swing.JLabel lblclock;
     public javax.swing.JLabel txtavail;

@@ -1,5 +1,19 @@
 package com.inventory.libinventory;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.ParseException;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
+import javax.swing.text.MaskFormatter;
+
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
@@ -11,14 +25,68 @@ package com.inventory.libinventory;
  */
 public class jadditem extends javax.swing.JFrame {
 
+    public String sbtring;
     /**
      * Creates new form jadditem
      */
     public jadditem() {
-        setLocationRelativeTo(null);
-        initComponents();
+        
+       initComponents(); // Initialize UI components first!
+       setLocationRelativeTo(null); // Center window after components are initialized
+       this.sbtring = "Guest";
+       txtrec.setEditable(false);
+       txtrec.setText(sbtring);
+   
+        try {
+        MaskFormatter usersnum = new MaskFormatter("########"); // Allows exactly 8 digits
+        usersnum.setValidCharacters("0123456789"); // Allow only numbers
+        txtqt.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(usersnum));
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        
+        try {
+            MaskFormatter snFormatter = new MaskFormatter("########"); // Allows exactly 8 digits
+            snFormatter.setValidCharacters("0123456789"); // Only numbers allowed
+            txtsn.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(snFormatter));
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
     }
+    
+    public jadditem(String sbtring) {
+        initComponents(); // Initialize UI components first!
+        
+        setLocationRelativeTo(null); 
+        this.sbtring = sbtring;
+        txtrec.setEditable(false);
+        txtrec.setText(sbtring);
+       
+        
+    }
+    
+     public class DatabaseConnection {
+        private static final String URL = "jdbc:mysql://localhost:3306/libinven";
+        private static final String USER = "root";
+        private static final String PASSWORD = "";
 
+        public static Connection connectDB() {
+            Connection conn = null;
+            try {
+                Class.forName("com.mysql.cj.jdbc.Driver"); // Load MySQL Driver
+                conn = DriverManager.getConnection(URL, USER, PASSWORD);
+                System.out.println("Database Connected!");
+            } catch (ClassNotFoundException e) {
+                System.out.println("MySQL JDBC Driver Not Found!");
+            } catch (SQLException e) {
+                System.out.println("Connection Failed!");
+            }
+            return conn;
+        }
+    }
+    
+    
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -38,19 +106,20 @@ public class jadditem extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
-        jDateAd = new com.toedter.calendar.JDateChooser();
+        txtad = new com.toedter.calendar.JDateChooser();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTxtFd = new javax.swing.JTextArea();
-        jFormattedTextField1 = new javax.swing.JFormattedTextField();
-        jFormattedTextField4 = new javax.swing.JFormattedTextField();
-        jFormattedTextField5 = new javax.swing.JFormattedTextField();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jComboBox2 = new javax.swing.JComboBox<>();
+        txtfd = new javax.swing.JTextArea();
+        txtsn = new javax.swing.JFormattedTextField();
+        txtqt = new javax.swing.JFormattedTextField();
+        txtrec = new javax.swing.JFormattedTextField();
+        cbcat = new javax.swing.JComboBox<>();
+        cbrm = new javax.swing.JComboBox<>();
         btnaccept = new javax.swing.JButton();
         btncancel = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setResizable(false);
+        setType(java.awt.Window.Type.POPUP);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -92,24 +161,36 @@ public class jadditem extends javax.swing.JFrame {
 
         jLabel8.setText("Quantity:");
 
-        jDateAd.setMaxSelectableDate(new java.util.Date(253370739710000L));
+        txtad.setMaxSelectableDate(new java.util.Date(253370739710000L));
 
-        jTxtFd.setColumns(20);
-        jTxtFd.setRows(5);
-        jScrollPane1.setViewportView(jTxtFd);
+        txtfd.setColumns(20);
+        txtfd.setRows(5);
+        jScrollPane1.setViewportView(txtfd);
 
-        jFormattedTextField1.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#"))));
+        txtsn.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#"))));
 
-        jFormattedTextField4.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#######"))));
+        txtqt.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#######"))));
 
-        jFormattedTextField5.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#"))));
+        txtrec.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#"))));
+        txtrec.setDisabledTextColor(new java.awt.Color(255, 255, 255));
+        txtrec.setEnabled(false);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbcat.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "CITCS: Operating System", "CITCS: Database System", "CITCS: Java", "CITCS: C++", "CTCS: HTML", "CITCS: Introduction to Networks", "CITCS: Digital Design", "Politics", "Economics", "Law", "Criminology", "Goverment", "Psychology", "Sociology", "Biology", "Antropology", "English", "Accounting", "General Education", "Arts", "Mass Cummunication", "Filipino", "Algebra", "Calculus ", "Music", "PE ", "Religion", "Research", "Science", "Physics", "Philippine Literature", "Accounting", " ", " ", " " }));
+        cbcat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cbcatActionPerformed(evt);
+            }
+        });
 
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbrm.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "AVAILABLE", "UNAVAILABLE", " " }));
 
         btnaccept.setText("OK");
         btnaccept.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
+        btnaccept.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnacceptActionPerformed(evt);
+            }
+        });
 
         btncancel.setText("CANCEL");
         btncancel.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
@@ -139,30 +220,30 @@ public class jadditem extends javax.swing.JFrame {
                         .addGap(12, 12, 12)
                         .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(jFormattedTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 227, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtsn, javax.swing.GroupLayout.PREFERRED_SIZE, 227, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addComponent(jLabel4)))
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                         .addGap(19, 19, 19)
-                        .addComponent(jFormattedTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 219, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtqt, javax.swing.GroupLayout.PREFERRED_SIZE, 219, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addContainerGap(26, Short.MAX_VALUE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(18, 18, 18)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, 219, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 219, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(cbrm, javax.swing.GroupLayout.PREFERRED_SIZE, 219, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cbcat, javax.swing.GroupLayout.PREFERRED_SIZE, 219, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(0, 0, Short.MAX_VALUE))))
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(11, 11, 11)
                 .addComponent(jLabel5)
-                .addGap(18, 18, 18)
-                .addComponent(jDateAd, javax.swing.GroupLayout.PREFERRED_SIZE, 228, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(txtad, javax.swing.GroupLayout.PREFERRED_SIZE, 228, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel7)
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jFormattedTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtrec, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                         .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 77, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
@@ -177,9 +258,9 @@ public class jadditem extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(jLabel2)
-                        .addComponent(jFormattedTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(txtsn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jLabel4)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cbcat, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel3)
@@ -188,18 +269,18 @@ public class jadditem extends javax.swing.JFrame {
                         .addGap(3, 3, 3)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel6)
-                            .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(cbrm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(34, 34, 34)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel8)
-                            .addComponent(jFormattedTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(txtqt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addGap(23, 23, 23)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel5)
-                    .addComponent(jDateAd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(jLabel7)
-                        .addComponent(jFormattedTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(txtrec, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btncancel)
@@ -224,6 +305,75 @@ public class jadditem extends javax.swing.JFrame {
     private void btncancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncancelActionPerformed
         this.dispose();
     }//GEN-LAST:event_btncancelActionPerformed
+
+    private void cbcatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbcatActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cbcatActionPerformed
+
+    private void btnacceptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnacceptActionPerformed
+        try (Connection conn = jinventory.DatabaseConnection.connectDB()) {
+            if (conn == null) {
+                JOptionPane.showMessageDialog(null, "Database Connection Failed!");
+                return;
+            }
+
+            // Ensure txtrec is not null before accessing its text
+            String recText = (txtrec != null) ? txtrec.getText() : "";
+
+            // Check if Serial Number already exists
+            String checkUserQuery = "SELECT * FROM tblbooks WHERE sn = ?";
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkUserQuery)) {
+                checkStmt.setString(1, txtsn.getText());
+                try (ResultSet rs = checkStmt.executeQuery()) {
+                    if (rs.next()) {
+                        JOptionPane.showMessageDialog(null, "Serial Number already exists!", "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    
+                    // Insert new record into the database
+                    String insertQuery = "INSERT INTO tblbooks (fd, sn, cat, qt, ad, rm, snum) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
+                        insertStmt.setString(1, txtfd.getText());
+                        insertStmt.setString(2, txtsn.getText());
+                        insertStmt.setString(3, cbcat.getSelectedItem().toString());
+                        insertStmt.setInt(4, Integer.parseInt(txtqt.getText())); // Assuming 'qt' is an integer
+                        insertStmt.setDate(5, new java.sql.Date(txtad.getDate().getTime())); // Convert to SQL Date
+                        insertStmt.setString(6, cbrm.getSelectedItem().toString());
+                        insertStmt.setString(7, recText); // Use txtrec safely
+
+                        int rowsInserted = insertStmt.executeUpdate();
+                        if (rowsInserted > 0) {
+                            JOptionPane.showMessageDialog(null, "Book added successfully!");
+                            clearFields();
+
+                        } else {
+                            JOptionPane.showMessageDialog(null, "Failed to add book!", "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+            }
+
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Invalid number format for quantity!", "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Unexpected error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnacceptActionPerformed
+
+    private void clearFields() {
+        txtfd.setText("");
+        txtsn.setText("");
+        cbcat.setSelectedIndex(0);  // Reset combo box to first option
+        txtqt.setText("");
+        txtad.setDate(null);  // Reset date picker
+        cbrm.setSelectedIndex(0);  // Reset combo box to first option
+        txtrec.setText("");  // Reset txtrec field
+    }
+    
+   
 
     /**
      * @param args the command line arguments
@@ -261,25 +411,25 @@ public class jadditem extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnaccept;
-    private javax.swing.JButton btncancel;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
-    private com.toedter.calendar.JDateChooser jDateAd;
-    private javax.swing.JFormattedTextField jFormattedTextField1;
-    private javax.swing.JFormattedTextField jFormattedTextField4;
-    private javax.swing.JFormattedTextField jFormattedTextField5;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextArea jTxtFd;
+    public javax.swing.JButton btnaccept;
+    public javax.swing.JButton btncancel;
+    public javax.swing.JComboBox<String> cbcat;
+    public javax.swing.JComboBox<String> cbrm;
+    public javax.swing.JLabel jLabel1;
+    public javax.swing.JLabel jLabel2;
+    public javax.swing.JLabel jLabel3;
+    public javax.swing.JLabel jLabel4;
+    public javax.swing.JLabel jLabel5;
+    public javax.swing.JLabel jLabel6;
+    public javax.swing.JLabel jLabel7;
+    public javax.swing.JLabel jLabel8;
+    public javax.swing.JPanel jPanel1;
+    public javax.swing.JPanel jPanel2;
+    public javax.swing.JScrollPane jScrollPane1;
+    public com.toedter.calendar.JDateChooser txtad;
+    public javax.swing.JTextArea txtfd;
+    public javax.swing.JFormattedTextField txtqt;
+    public javax.swing.JFormattedTextField txtrec;
+    public javax.swing.JFormattedTextField txtsn;
     // End of variables declaration//GEN-END:variables
 }
