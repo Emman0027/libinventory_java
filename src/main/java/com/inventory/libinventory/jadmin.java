@@ -67,17 +67,14 @@ public class jadmin extends javax.swing.JFrame {
 
     private void updateClock() {
     // Create a Timer to update every second (1000 ms)
-    Timer timer = new Timer(1000, new ActionListener() {
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            // Get current date and time
-            SimpleDateFormat formatter = new SimpleDateFormat("hh:mm:ss a");
-            Date now = new Date();
-            String timeString = formatter.format(now);
-
-            // Set time to JLabel
-            lblclock.setText(timeString);
-        }
+    Timer timer = new Timer(1000, (ActionEvent e) -> {
+        // Get current date and time
+        SimpleDateFormat formatter = new SimpleDateFormat("hh:mm:ss a");
+        Date now = new Date();
+        String timeString = formatter.format(now);
+        
+        // Set time to JLabel
+        lblclock.setText(timeString);
     });
 
     timer.start(); // Start the Timer
@@ -184,9 +181,22 @@ public class jadmin extends javax.swing.JFrame {
         jPanel4 = new javax.swing.JPanel();
         jSeparator1 = new javax.swing.JSeparator();
         jPanel9 = new javax.swing.JPanel();
+        jPanel5 = new javax.swing.JPanel();
+        jSeparator2 = new javax.swing.JSeparator();
+        jLabel3 = new javax.swing.JLabel();
+        lblcourse = new javax.swing.JLabel();
+        lbluser = new javax.swing.JLabel();
+        lblpass = new javax.swing.JLabel();
+        lblname = new javax.swing.JLabel();
+        btnlock = new javax.swing.JButton();
+        btnchange = new javax.swing.JButton();
+        txtuser = new javax.swing.JTextField();
+        txtname = new javax.swing.JTextField();
+        txtcourse = new javax.swing.JTextField();
+        txtpass = new javax.swing.JTextField();
         jPanel10 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblclients = new javax.swing.JTable();
         btnhide = new javax.swing.JButton();
         btnclose = new javax.swing.JButton();
         jaccount = new javax.swing.JLabel();
@@ -216,59 +226,153 @@ public class jadmin extends javax.swing.JFrame {
 
         jSeparator1.setOrientation(javax.swing.SwingConstants.VERTICAL);
 
-        jPanel9.setBackground(new java.awt.Color(51, 119, 203));
+        jPanel9.setBackground(new java.awt.Color(0, 102, 0));
+
+        jPanel5.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        jLabel3.setFont(new java.awt.Font("Courier New", 3, 24)); // NOI18N
+        jLabel3.setText("I N F O R M A T I O N ");
+
+        lblcourse.setFont(new java.awt.Font("Courier New", 1, 18)); // NOI18N
+        lblcourse.setText("COURSE:");
+
+        lbluser.setFont(new java.awt.Font("Courier New", 1, 18)); // NOI18N
+        lbluser.setText("USERNAME:");
+
+        lblpass.setFont(new java.awt.Font("Courier New", 1, 18)); // NOI18N
+        lblpass.setText("PASSWORD:");
+
+        lblname.setFont(new java.awt.Font("Courier New", 1, 18)); // NOI18N
+        lblname.setText("NAME:");
+
+        btnlock.setFont(new java.awt.Font("Courier New", 1, 12)); // NOI18N
+        btnlock.setText("LOCK ACCOUNT");
+
+        btnchange.setFont(new java.awt.Font("Courier New", 1, 12)); // NOI18N
+        btnchange.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnchange.setLabel("CHANGE PASSWORD"); // NOI18N
+
+        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
+        jPanel5.setLayout(jPanel5Layout);
+        jPanel5Layout.setHorizontalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jSeparator2)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel5Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel3)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(jPanel5Layout.createSequentialGroup()
+                        .addComponent(lblpass)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtpass))
+                    .addGroup(jPanel5Layout.createSequentialGroup()
+                        .addComponent(lbluser)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtuser))
+                    .addGroup(jPanel5Layout.createSequentialGroup()
+                        .addComponent(lblcourse)
+                        .addGap(29, 29, 29)
+                        .addComponent(txtcourse))
+                    .addGroup(jPanel5Layout.createSequentialGroup()
+                        .addComponent(lblname)
+                        .addGap(51, 51, 51)
+                        .addComponent(txtname))
+                    .addGroup(jPanel5Layout.createSequentialGroup()
+                        .addComponent(btnchange)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnlock, javax.swing.GroupLayout.PREFERRED_SIZE, 138, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel5Layout.setVerticalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel3)
+                .addGap(15, 15, 15)
+                .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 12, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblname)
+                    .addComponent(txtname, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(32, 32, 32)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblcourse)
+                    .addComponent(txtcourse, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(30, 30, 30)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lbluser)
+                    .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(40, 40, 40)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblpass)
+                    .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 56, Short.MAX_VALUE)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnchange, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnlock, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(32, 32, 32))
+        );
 
         javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
         jPanel9.setLayout(jPanel9Layout);
         jPanel9Layout.setHorizontalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 430, Short.MAX_VALUE)
+            .addGroup(jPanel9Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(27, Short.MAX_VALUE))
         );
         jPanel9Layout.setVerticalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 530, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel9Layout.createSequentialGroup()
+                .addContainerGap(19, Short.MAX_VALUE)
+                .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(17, 17, 17))
         );
 
-        jPanel10.setBackground(new java.awt.Color(255, 255, 51));
+        jPanel10.setBackground(new java.awt.Color(0, 102, 0));
 
-        jTable1.setFont(new java.awt.Font("Courier New", 0, 12)); // NOI18N
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblclients.setFont(new java.awt.Font("Courier New", 0, 12)); // NOI18N
+        tblclients.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2"
+                "Title 1", "Title 2", "Title 3"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false
+                false, false, true
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
-        jTable1.setRowMargin(5);
-        jScrollPane1.setViewportView(jTable1);
+        tblclients.setRowMargin(5);
+        jScrollPane1.setViewportView(tblclients);
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
         jPanel10Layout.setHorizontalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel10Layout.createSequentialGroup()
-                .addContainerGap(24, Short.MAX_VALUE)
+                .addContainerGap(25, Short.MAX_VALUE)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 435, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(21, 21, 21))
+                .addGap(20, 20, 20))
         );
         jPanel10Layout.setVerticalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel10Layout.createSequentialGroup()
-                .addContainerGap(19, Short.MAX_VALUE)
+                .addContainerGap(23, Short.MAX_VALUE)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 491, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                .addGap(14, 14, 14))
         );
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
@@ -279,8 +383,8 @@ public class jadmin extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jPanel9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 9, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -290,11 +394,11 @@ public class jadmin extends javax.swing.JFrame {
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addGap(21, 21, 21)
-                        .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel4Layout.createSequentialGroup()
                         .addGap(20, 20, 20)
-                        .addComponent(jPanel9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jPanel9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(21, 21, 21)
+                        .addComponent(jPanel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(15, Short.MAX_VALUE))
         );
 
@@ -389,9 +493,12 @@ public class jadmin extends javax.swing.JFrame {
 
         jdash.setText("DASHBOARD");
         jdash.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        jdash.setEnabled(false);
         jdash.setFocusable(false);
-        jdash.setSelected(true);
+        jdash.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jdashActionPerformed(evt);
+            }
+        });
 
         jinven.setText("INVENTORY");
         jinven.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
@@ -514,7 +621,7 @@ public class jadmin extends javax.swing.JFrame {
     }//GEN-LAST:event_btncloseActionPerformed
 
     private void jtransActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtransActionPerformed
-        jtransaction transac = new jtransaction();
+        jtransaction transac = new jtransaction(account);
         transac.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jtransActionPerformed
@@ -524,6 +631,12 @@ public class jadmin extends javax.swing.JFrame {
             
         }
     }//GEN-LAST:event_jLabel1MouseClicked
+
+    private void jdashActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jdashActionPerformed
+       jdashboard dashboard = new jdashboard(account);
+       dashboard.setVisible(true);
+       this.dispose();
+    }//GEN-LAST:event_jdashActionPerformed
 
     /**
      * @param args the command line arguments
@@ -559,24 +672,37 @@ public class jadmin extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    public javax.swing.JButton btnchange;
     public javax.swing.JButton btnclose;
     public javax.swing.JButton btnhide;
+    public javax.swing.JButton btnlock;
     public javax.swing.JLabel jLabel1;
     public javax.swing.JLabel jLabel2;
+    public javax.swing.JLabel jLabel3;
     public javax.swing.JPanel jPanel1;
     public javax.swing.JPanel jPanel10;
     public javax.swing.JPanel jPanel2;
     public javax.swing.JPanel jPanel3;
     public javax.swing.JPanel jPanel4;
+    public javax.swing.JPanel jPanel5;
     public javax.swing.JPanel jPanel9;
     public javax.swing.JScrollPane jScrollPane1;
     public javax.swing.JSeparator jSeparator1;
-    public javax.swing.JTable jTable1;
+    public javax.swing.JSeparator jSeparator2;
     public javax.swing.JLabel jaccount;
     public javax.swing.JButton jdash;
     public javax.swing.JButton jexit;
     public javax.swing.JButton jinven;
     public javax.swing.JButton jtrans;
     public javax.swing.JLabel lblclock;
+    public javax.swing.JLabel lblcourse;
+    public javax.swing.JLabel lblname;
+    public javax.swing.JLabel lblpass;
+    public javax.swing.JLabel lbluser;
+    public javax.swing.JTable tblclients;
+    public javax.swing.JTextField txtcourse;
+    public javax.swing.JTextField txtname;
+    public javax.swing.JTextField txtpass;
+    public javax.swing.JTextField txtuser;
     // End of variables declaration//GEN-END:variables
 }

@@ -874,7 +874,11 @@ public class jdashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_btnhideActionPerformed
 
     private void btncloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncloseActionPerformed
-        this.dispose();
+         int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to exit?", "Exit Confirmation", JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            System.exit(0); // Completely shuts down the Java process
+        }
     }//GEN-LAST:event_btncloseActionPerformed
 
     private void jtransActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtransActionPerformed

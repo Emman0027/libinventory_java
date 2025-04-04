@@ -290,7 +290,8 @@ public class jinventory extends javax.swing.JFrame {
             });
         }
     } catch (Exception e) {
-        JOptionPane.showMessageDialog(null, "Error fetching data from database!");
+        JOptionPane.showMessageDialog(null, "Error fetching data from database: " + e.getMessage());
+        e.printStackTrace(); // Print stack trace for debugging
     }
 
     tbldata.setModel(model);
@@ -298,7 +299,7 @@ public class jinventory extends javax.swing.JFrame {
     // Enable sorting
     tbldata.setAutoCreateRowSorter(true);
     rowSorter = new TableRowSorter<>(model);
-    tbldata.setRowSorter(rowSorter); // Attach row sorter to JTable
+    tbldata.setRowSorter(rowSorter);
 
     // Use column indices instead of column names
     int updateColumnIndex = 7; // "UPDATE" is at index 7
@@ -310,6 +311,7 @@ public class jinventory extends javax.swing.JFrame {
     tbldata.getColumnModel().getColumn(deleteColumnIndex).setCellRenderer(new ButtonRenderer());
     tbldata.getColumnModel().getColumn(deleteColumnIndex).setCellEditor(new ButtonEditor(new JCheckBox(), "Delete", tbldata, this));
 }
+
 
 
 class ButtonRenderer extends JButton implements TableCellRenderer {
@@ -330,9 +332,9 @@ class ButtonEditor extends DefaultCellEditor {
     private boolean isPushed;
     private final String actionType;
     private final JTable table;  // Reference to JTable
-    private final Object parent; // Reference to the parent object (jinventory)
+    private final jinventory parent; // Reference to the parent object (jinventory)
 
-    public ButtonEditor(JCheckBox checkBox, String actionType, JTable table, Object parent) {
+    public ButtonEditor(JCheckBox checkBox, String actionType, JTable table, jinventory parent) {
         super(checkBox);
         this.actionType = actionType;
         this.table = table;
@@ -350,32 +352,65 @@ class ButtonEditor extends DefaultCellEditor {
         return button;
     }
 
-    @Override
-    public Object getCellEditorValue() {
-        if (isPushed) {
-            int selectedRow = table.getSelectedRow(); // Get selected row
+@Override
+public Object getCellEditorValue() {
+    if (isPushed) {
+        int selectedRow = table.getSelectedRow(); // Get selected row
+        
+        if (selectedRow != -1) { // Ensure row is selected
+            String sn = table.getValueAt(selectedRow, 0).toString();
+            String fd = table.getValueAt(selectedRow, 1).toString();
+            String cat = table.getValueAt(selectedRow, 2).toString();
+            String ad = table.getValueAt(selectedRow, 3).toString();
+            String qt = table.getValueAt(selectedRow, 4).toString();
+            String rm = table.getValueAt(selectedRow, 5).toString();
+            String snum = table.getValueAt(selectedRow, 6).toString();
 
-            if (actionType.equals("Update") && selectedRow != -1) {
-                // Retrieve values from the selected row
-                String sn = table.getValueAt(selectedRow, 0).toString();
-                String fd = table.getValueAt(selectedRow, 1).toString();
-                String cat = table.getValueAt(selectedRow, 2).toString();
-                String ad = table.getValueAt(selectedRow, 3).toString();
-                String qt = table.getValueAt(selectedRow, 4).toString();
-                String rm = table.getValueAt(selectedRow, 5).toString();
-                String snum = table.getValueAt(selectedRow, 6).toString();
-
-                // Open jadditem form and pass data + parent (jinventory) reference
-                jadditem additem = new jadditem("UPDATE ITEM FORM", sn, fd, cat, ad, qt, rm, snum, parent);
-                additem.setVisible(true);
+            if (actionType.equals("Update")) {
+                if (parent instanceof jinventory) {
+                    jadditem additem = new jadditem("UPDATE ITEM FORM", sn, fd, cat, ad, qt, rm, snum, parent);
+                    additem.setVisible(true);
+                } else {
+                    JOptionPane.showMessageDialog(null, "⚠️ Parent reference is invalid or null!", "Error", JOptionPane.ERROR_MESSAGE);
+                }
             } else if (actionType.equals("Delete")) {
-                JOptionPane.showMessageDialog(button, "Delete button clicked");
-                // Implement your delete logic here
+                int confirm = JOptionPane.showConfirmDialog(button, "Are you sure you want to delete this item?", "Confirm Deletion", JOptionPane.YES_NO_OPTION);
+                
+                if (confirm == JOptionPane.YES_OPTION) {
+                    try (Connection conn = DatabaseConnection.connectDB()) {
+                        if (conn == null) {
+                            JOptionPane.showMessageDialog(null, "Database Connection Failed!", "Error", JOptionPane.ERROR_MESSAGE);
+                            return label;
+                        }
+
+                        String deleteQuery = "DELETE FROM tblbooks WHERE sn = ?";
+                        try (PreparedStatement deleteStmt = conn.prepareStatement(deleteQuery)) {
+                            deleteStmt.setString(1, sn);
+                            int rowsDeleted = deleteStmt.executeUpdate();
+
+                            if (rowsDeleted > 0) {
+                                JOptionPane.showMessageDialog(null, "Item deleted successfully!");
+                                
+                                if (parent instanceof jinventory) {
+                                    ((jinventory) parent).populateTable(); // Refresh table
+                                }
+                            } else {
+                                JOptionPane.showMessageDialog(null, "Failed to delete item!", "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        }
+                    } catch (SQLException e) {
+                        JOptionPane.showMessageDialog(null, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
             }
+        } else {
+            JOptionPane.showMessageDialog(null, "⚠️ No row selected!", "Error", JOptionPane.WARNING_MESSAGE);
         }
-        isPushed = false;
-        return label;
     }
+    isPushed = false;
+    return label;
+}
+
 
     @Override
     public boolean stopCellEditing() {
@@ -716,7 +751,11 @@ class ButtonEditor extends DefaultCellEditor {
     }//GEN-LAST:event_btnhideActionPerformed
 
     private void btncloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncloseActionPerformed
-        this.dispose();
+        int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to exit?", "Exit Confirmation", JOptionPane.YES_NO_OPTION);
+
+            if (confirm == JOptionPane.YES_OPTION) {
+                System.exit(0); // Completely shuts down the Java process
+            }
     }//GEN-LAST:event_btncloseActionPerformed
 
     private void jtransActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtransActionPerformed

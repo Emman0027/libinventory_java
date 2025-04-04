@@ -360,42 +360,17 @@ public class jlogin extends javax.swing.JFrame {
     }//GEN-LAST:event_btnacceptActionPerformed
 
     private void btnSwitchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSwitchActionPerformed
-     try {
-        if (btnSwitch.getText().equals("<html><u>Log In</u></html>")) {
-            jtitle.setText("LOG IN");
-            btnSwitch.setText("<html><u>Sign Up</u></html>");
-
-            // Reset the mask to allow any input (no restriction)
-            MaskFormatter defaultMask = new MaskFormatter();
-            txtuser.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(defaultMask));
-            txtuser.setText(""); // Clear input field
-            txtpass.setText("");
-
-        } else {
-            jtitle.setText("SIGN UP");
-            btnSwitch.setText("<html><u>Log In</u></html>");
-
-            // Set numeric mask (8 digits only)
-            MaskFormatter usersnum = new MaskFormatter("########");
-            usersnum.setPlaceholder(""); // Shows underscores for empty spaces
-            txtuser.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(usersnum));
-            txtuser.setText(""); // Clear input field
-            txtpass.setText("");
-        }
-
-        // Ensure focus is set to the text field and cursor starts at position 0
-        SwingUtilities.invokeLater(() -> {
-            txtuser.requestFocusInWindow();  // Set focus
-            txtuser.setCaretPosition(0);     // Move cursor to start
-        });
-
-    } catch (ParseException ex) {
-        Logger.getLogger(jlogin.class.getName()).log(Level.SEVERE, null, ex);
-    }
+                    jregister register = new jregister();
+                    register.setVisible(true);
+                    this.dispose();
     }//GEN-LAST:event_btnSwitchActionPerformed
 
     private void btncloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncloseActionPerformed
-        this.dispose();
+        int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to exit?", "Exit Confirmation", JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            System.exit(0); // Completely shuts down the Java process
+        }
     }//GEN-LAST:event_btncloseActionPerformed
 
     private void btnhideActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnhideActionPerformed

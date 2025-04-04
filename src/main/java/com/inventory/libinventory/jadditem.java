@@ -93,30 +93,79 @@ public class jadditem extends javax.swing.JFrame {
         txtrec.setText(sbtring);
         this.inventoryForm = inventoryForm;
     
-       
-    }
-    
-    public jadditem(String update, String sn, String fd, String cat, String ad, String qt, String rm, String snum,Object parent) {
-        initComponents(); // Initialize UI
-        setLocationRelativeTo(null); // Center form
-        this.update = update;
-        // Populate text fields with selected row data
-        lblForm.setText(update);
-        txtsn.setText(sn);
-        txtfd.setText(fd);
-        cbcat.setSelectedItem(cat);
+       // Add mouse listener to make jpanel_form draggable
+        jPanel2.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
 
-        // Convert String to Date for txtad (date field)
-        try {
-            java.util.Date parsedDate = new SimpleDateFormat("yyyy-MM-dd").parse(ad);
-            txtad.setDate(parsedDate);
-        } catch (ParseException e) {
-        }
-
-        txtqt.setText(qt);
-        cbrm.setSelectedItem(rm);
-        txtrec.setText(snum);
+        jPanel2.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel2);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
     }
+    public jadditem(String update, String sn, String fd, String cat, String ad, String qt, String rm, String snum, Object parent) {
+       initComponents(); // Initialize UI
+       setLocationRelativeTo(null); // Center form
+       this.update = update;
+
+       // Check if parent is a valid jinventory instance
+       if (parent instanceof jinventory) {
+           this.inventoryForm = (jinventory) parent; // Store reference properly
+       } else {
+           this.inventoryForm = null; // Handle null case
+       }
+
+       // Populate text fields with selected row data
+       lblForm.setText(update);
+       txtsn.setText(sn);
+       txtfd.setText(fd);
+       cbcat.setSelectedItem(cat);
+
+       // Convert String to Date for txtad (date field)
+       try {
+           java.util.Date parsedDate = new SimpleDateFormat("yyyy-MM-dd").parse(ad);
+           txtad.setDate(parsedDate);
+       } catch (ParseException e) {
+           e.printStackTrace(); // Log error for debugging
+       }
+
+       txtqt.setText(qt);
+       cbrm.setSelectedItem(rm);
+       txtrec.setText(snum);
+
+       // Add mouse listener to make jpanel_form draggable
+       jPanel2.addMouseListener(new MouseAdapter() {
+           @Override
+           public void mousePressed(MouseEvent e) {
+               mouseX = e.getX();
+               mouseY = e.getY();
+           }
+       });
+
+       jPanel2.addMouseMotionListener(new MouseMotionAdapter() {
+           @Override
+           public void mouseDragged(MouseEvent e) {
+               JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel2);
+               if (frame != null) { // Ensure frame exists
+                   int x = frame.getLocation().x + e.getX() - mouseX;
+                   int y = frame.getLocation().y + e.getY() - mouseY;
+                   frame.setLocation(x, y);
+               }
+           }
+       });
+   }
 
       public void refreshInventory() {
         inventoryForm.populateTable();  // Call the populateTable method in jinventory to refresh the data
@@ -156,6 +205,7 @@ public class jadditem extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         lblForm = new javax.swing.JLabel();
+        btnclose = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
@@ -175,6 +225,7 @@ public class jadditem extends javax.swing.JFrame {
         btncancel = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setUndecorated(true);
         setResizable(false);
         setType(java.awt.Window.Type.POPUP);
 
@@ -187,6 +238,15 @@ public class jadditem extends javax.swing.JFrame {
         lblForm.setForeground(new java.awt.Color(255, 255, 255));
         lblForm.setText("ADD ITEM FORM");
 
+        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnclose.setFocusable(false);
+        btnclose.setMargin(new java.awt.Insets(5, 5, 5, 5));
+        btnclose.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btncloseActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
@@ -194,13 +254,17 @@ public class jadditem extends javax.swing.JFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(lblForm)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(lblForm)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblForm))
                 .addContainerGap())
         );
 
@@ -230,7 +294,7 @@ public class jadditem extends javax.swing.JFrame {
 
         txtrec.setForeground(new java.awt.Color(255, 51, 51));
         txtrec.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.NumberFormatter(new java.text.DecimalFormat("#"))));
-        txtrec.setText("asdasd");
+        txtrec.setText("yes");
         txtrec.setDisabledTextColor(new java.awt.Color(204, 0, 0));
         txtrec.setEnabled(false);
 
@@ -344,7 +408,7 @@ public class jadditem extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btncancel)
                     .addComponent(btnaccept))
-                .addContainerGap(19, Short.MAX_VALUE))
+                .addContainerGap(17, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -430,9 +494,16 @@ public class jadditem extends javax.swing.JFrame {
 
                     int rowsUpdated = updateStmt.executeUpdate();
                     if (rowsUpdated > 0) {
-                        JOptionPane.showMessageDialog(null, "Book updated successfully!");
-                        refreshInventory();
-                        this.dispose();
+                            JOptionPane.showMessageDialog(null, "Book updated successfully!");
+
+                            if (inventoryForm != null) {
+                                inventoryForm.populateTable(); // ✅ Refresh table in main form
+                            } else {
+                                JOptionPane.showMessageDialog(null, "⚠️ Parent reference is null! Check how `jadditem` is opened.", "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+
+                            this.dispose(); // ✅ Close update form
+                    
                     } else {
                         JOptionPane.showMessageDialog(null, "Failed to update book!", "Error", JOptionPane.ERROR_MESSAGE);
                     }
@@ -446,6 +517,10 @@ public class jadditem extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Unexpected error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnacceptActionPerformed
+
+    private void btncloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncloseActionPerformed
+        this.dispose();
+    }//GEN-LAST:event_btncloseActionPerformed
 
     private void clearFields() {
         txtfd.setText("");
@@ -497,6 +572,7 @@ public class jadditem extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JButton btnaccept;
     public javax.swing.JButton btncancel;
+    public javax.swing.JButton btnclose;
     public javax.swing.JComboBox<String> cbcat;
     public javax.swing.JComboBox<String> cbrm;
     public javax.swing.JLabel jLabel2;
