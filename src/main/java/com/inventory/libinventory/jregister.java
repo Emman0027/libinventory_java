@@ -19,13 +19,14 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.ParseException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 import javax.swing.text.MaskFormatter;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -68,7 +69,8 @@ public class jregister extends javax.swing.JFrame {
                 }
             }
         });
-
+        
+        
     }
 
     /**
@@ -100,8 +102,8 @@ public class jregister extends javax.swing.JFrame {
         cbcourse = new javax.swing.JComboBox<>();
         txtLName = new javax.swing.JTextField();
         txtFName = new javax.swing.JTextField();
-        txtMI = new javax.swing.JTextField();
         txtSuffix = new javax.swing.JTextField();
+        txtMI = new javax.swing.JFormattedTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("LibInven");
@@ -182,42 +184,35 @@ public class jregister extends javax.swing.JFrame {
 
         lblname4.setText("SUFFIX:");
 
+        txtuser.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtuserActionPerformed(evt);
+            }
+        });
+
         lblname5.setText("LASTNAME:");
 
-        cbcourse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbcourse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Bachelor of Science in Social Work", "Bachelor of Science in Accountancy", "Bachelor of Secondary Education", "Bachelor of Elementary Education", "Bachelor of Science in Psychology", "Bachelor of Science in Criminology", "Bachelor of Arts in Political Science", "Bachelor of Science in Computer Science", "Bachelor of Science in Information Technology", "Associated in Computer Technology", "Bachelor of Science in Business Administration", "Bachelor of Arts in Communication", " " }));
 
-        txtLName.setText("jTextField1");
-
-        txtFName.setText("jTextField1");
-
-        txtMI.setText("jTextField1");
-
-        txtSuffix.setText("jTextField1");
+        txtSuffix.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtSuffixActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jpanel_formLayout = new javax.swing.GroupLayout(jpanel_form);
         jpanel_form.setLayout(jpanel_formLayout);
         jpanel_formLayout.setHorizontalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jpanel_formLayout.createSequentialGroup()
-                .addContainerGap(53, Short.MAX_VALUE)
+                .addContainerGap(35, Short.MAX_VALUE)
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                        .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(148, 148, 148))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
                         .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
                         .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                        .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(111, 111, 111))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
                         .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jpanel_formLayout.createSequentialGroup()
-                                .addGap(198, 198, 198)
-                                .addComponent(lblname4)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtSuffix, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jpanel_formLayout.createSequentialGroup()
                                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                                     .addComponent(lblname2)
@@ -225,64 +220,83 @@ public class jregister extends javax.swing.JFrame {
                                     .addComponent(lblpass)
                                     .addComponent(lblname)
                                     .addComponent(lblname3))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(txtMI, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(cbcourse, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(txtuser)
-                                    .addComponent(txtpass)
-                                    .addComponent(txtLName, javax.swing.GroupLayout.PREFERRED_SIZE, 289, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(jpanel_formLayout.createSequentialGroup()
+                                        .addGap(138, 138, 138)
+                                        .addComponent(lblname4)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(txtSuffix, javax.swing.GroupLayout.PREFERRED_SIZE, 74, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(jpanel_formLayout.createSequentialGroup()
+                                        .addGap(21, 21, 21)
+                                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                            .addComponent(txtpass)
+                                            .addComponent(txtuser, javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addComponent(cbcourse, 0, 274, Short.MAX_VALUE)))))
                             .addGroup(jpanel_formLayout.createSequentialGroup()
                                 .addGap(4, 4, 4)
                                 .addComponent(lblname1)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtFName, javax.swing.GroupLayout.PREFERRED_SIZE, 286, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addGap(18, 18, 18)
+                                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtMI, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(txtFName, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addGap(37, 37, 37))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
                         .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(193, 193, 193))))
+                        .addGap(193, 193, 193))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                        .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(149, 149, 149))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(jpanel_formLayout.createSequentialGroup()
+                            .addComponent(txtLName, javax.swing.GroupLayout.PREFERRED_SIZE, 276, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addContainerGap())
+                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                            .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(111, 111, 111)))))
         );
         jpanel_formLayout.setVerticalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtLName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblname5))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblname1)
+                    .addComponent(txtFName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtSuffix, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblname4)
+                    .addComponent(lblname3)
+                    .addComponent(txtMI, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(cbcourse, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblname2))
+                .addGap(18, 18, 18)
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblname))
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jpanel_formLayout.createSequentialGroup()
-                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtLName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblname5))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(lblname1)
-                            .addComponent(txtFName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtMI, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtSuffix, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblname4)
-                            .addComponent(lblname3))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblpass))
+                    .addGroup(jpanel_formLayout.createSequentialGroup()
                         .addGap(18, 18, 18)
-                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(cbcourse, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblname2))
-                        .addGap(18, 18, 18)
-                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblname))
-                        .addGap(28, 28, 28)
-                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblpass))
-                        .addGap(54, 54, 54)))
-                .addGap(8, 8, 8)
+                        .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addGap(18, 18, 18)
+                .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                .addGap(18, 18, 18))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -322,7 +336,40 @@ public class jregister extends javax.swing.JFrame {
       
         btnaccept.setContentAreaFilled(false); // Remove background color
       
-        
+        try {
+            // Set numeric mask (8 digits only)
+            MaskFormatter usersnum = new MaskFormatter("########");
+            usersnum.setPlaceholderCharacter('_'); // Show underscores for empty positions
+            txtuser.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(usersnum));
+             // Mask: only one letter
+            MaskFormatter miMask = new MaskFormatter("A");
+            miMask.setPlaceholderCharacter('_');
+
+            // Apply mask to txtMI
+            txtMI.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(miMask));
+
+            // Force uppercase: add a document filter
+            ((AbstractDocument) txtMI.getDocument()).setDocumentFilter(new DocumentFilter() {
+                @Override
+                public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException {
+                    if (text != null) {
+                        text = text.toUpperCase();
+                    }
+                    super.replace(fb, offset, length, text, attrs);
+                }
+
+                @Override
+                public void insertString(FilterBypass fb, int offset, String text, AttributeSet attr) throws BadLocationException {
+                    if (text != null) {
+                        text = text.toUpperCase();
+                    }
+                    super.insertString(fb, offset, text, attr);
+                }
+            });
+        } catch (java.text.ParseException e) {
+            e.printStackTrace(); // Or handle it with a JOptionPane if preferred
+        }
+
     }
     private void btnacceptKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_btnacceptKeyPressed
         if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
@@ -331,128 +378,127 @@ public class jregister extends javax.swing.JFrame {
     }//GEN-LAST:event_btnacceptKeyPressed
 
     private void btnacceptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnacceptActionPerformed
-        
-      
         String user = txtuser.getText().trim();
-        String lname = txtLName.getText();
-        String fname = txtFName.getText();
-        String MI = txtMI.getText();
-        String Suffix = txtSuffix.getText();
-        String course = cbcourse.getSelectedItem().toString();
+        String lname = txtLName.getText().trim();
+        String fname = txtFName.getText().trim();
+        String MI = txtMI.getText().trim();
+        String Suffix = txtSuffix.getText().trim();
+        String course = cbcourse.getSelectedItem().toString().trim();
         String pass = String.valueOf(txtpass.getPassword()).trim();
 
-        if (user.isEmpty() || pass.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "Please fill in all fields!", "Error", JOptionPane.ERROR_MESSAGE);
+        if (user.isEmpty() || pass.isEmpty() || lname.isEmpty() || fname.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Please fill in all required fields!", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         // Change cursor to loading
         setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        
-        
-       try {
-        Class.forName("com.mysql.cj.jdbc.Driver");
-        String url = "jdbc:mysql://localhost:3306/libinven"; // Change DB name if needed
-        String dbUser = "root";  
-        String dbPass = "";  
-        
-        try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
-            // Check if username already exists
-            String checkUserQuery = "SELECT * FROM users WHERE user = ?";
-            try (PreparedStatement checkStmt = conn.prepareStatement(checkUserQuery)) {
-                checkStmt.setString(1, user);
-                try (ResultSet rs = checkStmt.executeQuery()) {
-                    if (rs.next()) {
-                        JOptionPane.showMessageDialog(null, "Username already exists!", "Error", JOptionPane.ERROR_MESSAGE);
-                        return;
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            String url = "jdbc:mysql://localhost:3306/libinven";
+            String dbUser = "root";
+            String dbPass = "";
+
+            try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
+                // Check if username already exists
+                String checkUserQuery = "SELECT * FROM users WHERE user = ?";
+                try (PreparedStatement checkStmt = conn.prepareStatement(checkUserQuery)) {
+                    checkStmt.setString(1, user);
+                    try (ResultSet rs = checkStmt.executeQuery()) {
+                        if (rs.next()) {
+                            JOptionPane.showMessageDialog(null, "Username already exists!", "Error", JOptionPane.ERROR_MESSAGE);
+                            return; // Exit if username is taken
+                        }
+                    }
+                }
+
+                // Hash password
+                String hashedPassword = BCrypt.hashpw(pass, BCrypt.gensalt());
+
+                // Insert into users table
+                String insertUserQuery = "INSERT INTO users (user, pass) VALUES (?, ?)";
+                try (PreparedStatement insertUserStmt = conn.prepareStatement(insertUserQuery)) {
+                    insertUserStmt.setString(1, user);
+                    insertUserStmt.setString(2, hashedPassword);
+                    int rowsInserted = insertUserStmt.executeUpdate();
+
+                    if (rowsInserted > 0) {
+                        // Insert into users_acc table only after successful insert into users
+                        String insertAccQuery = "INSERT INTO users_acc (lname, sname, mi, sx, course, user, pass) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                        try (PreparedStatement insertAccStmt = conn.prepareStatement(insertAccQuery)) {
+                            insertAccStmt.setString(1, lname);
+                            insertAccStmt.setString(2, fname);
+                            insertAccStmt.setString(3, MI);
+                            insertAccStmt.setString(4, Suffix);
+                            insertAccStmt.setString(5, course);
+                            insertAccStmt.setString(6, user);
+                            insertAccStmt.setString(7, pass);
+
+                            int accInserted = insertAccStmt.executeUpdate();
+                            if (accInserted > 0) {
+                                JOptionPane.showMessageDialog(null, "Sign-Up Successful! You can now log in.");
+                                jlogin login = new jlogin();
+                                login.setVisible(true);
+                                this.dispose();
+                            } else {
+                                JOptionPane.showMessageDialog(null, "Failed to insert user details!", "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        }
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Sign-Up Failed!", "Error", JOptionPane.ERROR_MESSAGE);
                     }
                 }
             }
+        } catch (HeadlessException | ClassNotFoundException | SQLException e) {
+            JOptionPane.showMessageDialog(null, "Error: " + e.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            setCursor(Cursor.getDefaultCursor());
+        }
+    }//GEN-LAST:event_btnacceptActionPerformed
 
-            // Hash password using BCrypt
-            String hashedPassword = BCrypt.hashpw(pass, BCrypt.gensalt());
+    private void setLabelIcon() {
+        // Load the image from resources
+        URL imageUrl = getClass().getClassLoader().getResource("plmunbldng2.png");
+         URL imageUrlc = getClass().getClassLoader().getResource("btnhide.png");
+          URL imageUrlh = getClass().getClassLoader().getResource("btnclose.png");
 
-            // Insert new user into the database
-            String insertQuery = "INSERT INTO users (user, pass) VALUES (?, ?)";
-            try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
-                insertStmt.setString(1, user);
-                insertStmt.setString(2, hashedPassword);
-                int rowsInserted = insertStmt.executeUpdate();
+        if (imageUrl != null) {
+            ImageIcon originalIcon = new ImageIcon(imageUrl);
+            ImageIcon originalIconc = new ImageIcon(imageUrlc);
+            ImageIcon originalIconh = new ImageIcon(imageUrlh);
 
-                if (rowsInserted > 0) {
-                    JOptionPane.showMessageDialog(null, "Sign-Up Successful! You can now log in.");
-                    jtitle.setText("LOG IN");
-                    btnSwitch.setText("<html><u>Sign Up</u></html>"); // Close Sign-Up form if applicable
-                    txtpass.setText("");
-                } else {
-                    JOptionPane.showMessageDialog(null, "Sign-Up Failed!", "Error", JOptionPane.ERROR_MESSAGE);
-                }
+            // Scale the image to fit JLabel
+            int labelWidth = jpic.getWidth();
+            int labelHeight = jpic.getHeight();
+            int labelWidthc = btnhide.getWidth();
+            int labelHeightc = btnhide.getHeight();
+            int labelWidthh = btnclose.getWidth();
+            int labelHeighth = btnclose.getHeight();
+
+            if (labelWidth > 0 && labelHeight > 0 && labelWidthh > 0 && labelHeighth > 0 && labelWidthc > 0 && labelHeightc > 0) { // Ensure JLabel has valid dimensions
+                Image scaledImage = originalIcon.getImage().getScaledInstance(labelWidth, labelHeight, Image.SCALE_SMOOTH);
+                ImageIcon scaledIcon = new ImageIcon(scaledImage);
+                Image scaledImagec = originalIconc.getImage().getScaledInstance(labelWidthc, labelHeightc, Image.SCALE_SMOOTH);
+                ImageIcon scaledIconc = new ImageIcon(scaledImagec);
+                Image scaledImageh = originalIconh.getImage().getScaledInstance(labelWidthh, labelHeighth, Image.SCALE_SMOOTH);
+                ImageIcon scaledIconh = new ImageIcon(scaledImageh);
+
+                // Set the new icon
+                jpic.setIcon(scaledIcon);
+                btnhide.setIcon(scaledIconc);
+                btnclose.setIcon(scaledIconh);
+
             }
-            String insertQuery1 = "INSERT INTO users_acc (lname, sname, mi, sx, course, user, pass) VALUES (?, ?, ?, ?, ?, ?, ?)";
-            try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery1)) {
-                insertStmt.setString(1, lname);
-                insertStmt.setString(2, fname);
-                insertStmt.setString(3, MI);
-                insertStmt.setString(4, Suffix);
-                insertStmt.setString(5, course);
-                insertStmt.setString(6, user);
-                insertStmt.setString(7, hashedPassword);
-                
-                int rowsInserted = insertStmt.executeUpdate();
-
-                if (rowsInserted > 0) {
-                    JOptionPane.showMessageDialog(null, "Sign-Up Successful! You can now log in.");
+        } else {
+            System.out.println("Error: Image not found!");
+        }
+    }
+    
+    private void btnSwitchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSwitchActionPerformed
                     jlogin login = new jlogin();
                     login.setVisible(true);
                     this.dispose();
-                } else {
-                    JOptionPane.showMessageDialog(null, "Sign-Up Failed!", "Error", JOptionPane.ERROR_MESSAGE);
-                }
-            }
-        }
-    } catch (HeadlessException | ClassNotFoundException | SQLException e) {
-        JOptionPane.showMessageDialog(null, "Database Connection Failed!", "Error", JOptionPane.ERROR_MESSAGE);
-    } finally {
-            setCursor(Cursor.getDefaultCursor()); // Restore cursor
-        }    
-        
-        
-    }//GEN-LAST:event_btnacceptActionPerformed
-
-    private void btnSwitchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSwitchActionPerformed
-     /*try {
-        if (btnSwitch.getText().equals("<html><u>Log In</u></html>")) {
-            jtitle.setText("LOG IN");
-            btnSwitch.setText("<html><u>Sign Up</u></html>");
-
-            // Reset the mask to allow any input (no restriction)
-            MaskFormatter defaultMask = new MaskFormatter();
-            txtname.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(defaultMask));
-            txtname.setText(""); // Clear input field
-            txtpass.setText("");
-
-        } else {
-            jtitle.setText("SIGN UP");
-            btnSwitch.setText("<html><u>Log In</u></html>");
-
-            // Set numeric mask (8 digits only)
-            MaskFormatter usersnum = new MaskFormatter("########");
-            usersnum.setPlaceholder(""); // Shows underscores for empty spaces
-            txtname.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(usersnum));
-            txtname.setText(""); // Clear input field
-            txtpass.setText("");
-        }
-
-        // Ensure focus is set to the text field and cursor starts at position 0
-        SwingUtilities.invokeLater(() -> {
-            txtname.requestFocusInWindow();  // Set focus
-            txtname.setCaretPosition(0);     // Move cursor to start
-        });
-
-    } catch (ParseException ex) {
-        Logger.getLogger(jregister.class.getName()).log(Level.SEVERE, null, ex);
-    }
-        */
     }//GEN-LAST:event_btnSwitchActionPerformed
 
     private void btncloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncloseActionPerformed
@@ -473,11 +519,15 @@ public class jregister extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_txtpassKeyPressed
 
+    private void txtSuffixActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSuffixActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtSuffixActionPerformed
+
+    private void txtuserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtuserActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtuserActionPerformed
+
     
-// Password verification using BCrypt (Java needs BCrypt library)
-   private boolean verifyPassword(String inputPassword, String storedHash) {
-    return BCrypt.checkpw(inputPassword, storedHash);
-}
 
     
     /**
@@ -490,43 +540,7 @@ public class jregister extends javax.swing.JFrame {
             new jregister().setVisible(true);
         });
     }
-private void setLabelIcon() {
-    // Load the image from resources
-    URL imageUrl = getClass().getClassLoader().getResource("plmunbldng2.png");
-     URL imageUrlc = getClass().getClassLoader().getResource("btnhide.png");
-      URL imageUrlh = getClass().getClassLoader().getResource("btnclose.png");
-        
-    if (imageUrl != null) {
-        ImageIcon originalIcon = new ImageIcon(imageUrl);
-        ImageIcon originalIconc = new ImageIcon(imageUrlc);
-        ImageIcon originalIconh = new ImageIcon(imageUrlh);
-        
-        // Scale the image to fit JLabel
-        int labelWidth = jpic.getWidth();
-        int labelHeight = jpic.getHeight();
-        int labelWidthc = btnhide.getWidth();
-        int labelHeightc = btnhide.getHeight();
-        int labelWidthh = btnclose.getWidth();
-        int labelHeighth = btnclose.getHeight();
-        
-        if (labelWidth > 0 && labelHeight > 0 && labelWidthh > 0 && labelHeighth > 0 && labelWidthc > 0 && labelHeightc > 0) { // Ensure JLabel has valid dimensions
-            Image scaledImage = originalIcon.getImage().getScaledInstance(labelWidth, labelHeight, Image.SCALE_SMOOTH);
-            ImageIcon scaledIcon = new ImageIcon(scaledImage);
-            Image scaledImagec = originalIconc.getImage().getScaledInstance(labelWidthc, labelHeightc, Image.SCALE_SMOOTH);
-            ImageIcon scaledIconc = new ImageIcon(scaledImagec);
-            Image scaledImageh = originalIconh.getImage().getScaledInstance(labelWidthh, labelHeighth, Image.SCALE_SMOOTH);
-            ImageIcon scaledIconh = new ImageIcon(scaledImageh);
-            
-            // Set the new icon
-            jpic.setIcon(scaledIcon);
-            btnhide.setIcon(scaledIconc);
-            btnclose.setIcon(scaledIconh);
-            
-        }
-    } else {
-        System.out.println("Error: Image not found!");
-    }
-}
+    
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -547,7 +561,7 @@ private void setLabelIcon() {
     public javax.swing.JLabel lblpass;
     public javax.swing.JTextField txtFName;
     public javax.swing.JTextField txtLName;
-    public javax.swing.JTextField txtMI;
+    public javax.swing.JFormattedTextField txtMI;
     public javax.swing.JTextField txtSuffix;
     public javax.swing.JPasswordField txtpass;
     public javax.swing.JFormattedTextField txtuser;

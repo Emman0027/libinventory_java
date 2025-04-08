@@ -10,9 +10,14 @@ import java.awt.event.ActionListener;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableRowSorter;
 
 /**
  *
@@ -21,15 +26,17 @@ import java.util.Date;
 public class jadmin extends javax.swing.JFrame {
 
     private String account; // Store the received data
+    private TableRowSorter<DefaultTableModel> rowSorter;
+    private static int mouseX, mouseY;  
     
-      // Default Constructor (Needed for Other Calls)
     public jadmin() {
-        this.account = "Guest"; // Default value
         initComponents();
+        this.account = "Guest"; // Default value
+        
         jaccount.setText("User: " + account);
         setLocationRelativeTo(null);
         setLabelIcon();
-       
+        populateTable();
         setButtonDesign();
          updateClock();
           
@@ -44,13 +51,13 @@ public class jadmin extends javax.swing.JFrame {
     }
     
     public jadmin(String account) {
-        this.account = account;
-       
         initComponents();
+        this.account = account;
+        
         jaccount.setText("User: " + account);
         setLocationRelativeTo(null);
         setLabelIcon();
-       
+       populateTable();
         setButtonDesign();
          updateClock();
           
@@ -130,43 +137,215 @@ public class jadmin extends javax.swing.JFrame {
    
 
 
-    private void setLabelIcon() {
-    // Load the image from resources
-    URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
-    URL imageUrlc = getClass().getClassLoader().getResource("btnhide.png");
-      URL imageUrlh = getClass().getClassLoader().getResource("btnclose.png");
-    if (imageUrl != null) {
-        ImageIcon originalIcon = new ImageIcon(imageUrl);
-        ImageIcon originalIconc = new ImageIcon(imageUrlc);
-        ImageIcon originalIconh = new ImageIcon(imageUrlh);
-        // Scale the image to fit JLabel
-        int labelWidth = jLabel1.getWidth();
-        int labelHeight = jLabel1.getHeight();
-        int labelWidthc = btnhide.getWidth();
-        int labelHeightc = btnhide.getHeight();
-        int labelWidthh = btnclose.getWidth();
-        int labelHeighth = btnclose.getHeight();
-        
-        if (labelWidth > 0 && labelHeight > 0 && labelWidthh > 0 && labelHeighth > 0 && labelWidthc > 0 && labelHeightc > 0) { // Ensure JLabel has valid dimensions
-            Image scaledImage = originalIcon.getImage().getScaledInstance(labelWidth, labelHeight, Image.SCALE_SMOOTH);
-            ImageIcon scaledIcon = new ImageIcon(scaledImage);
-            Image scaledImagec = originalIconc.getImage().getScaledInstance(labelWidthc, labelHeightc, Image.SCALE_SMOOTH);
-            ImageIcon scaledIconc = new ImageIcon(scaledImagec);
-            Image scaledImageh = originalIconh.getImage().getScaledInstance(labelWidthh, labelHeighth, Image.SCALE_SMOOTH);
-            ImageIcon scaledIconh = new ImageIcon(scaledImageh);
-            
-            // Set the new icon
-            jLabel1.setIcon(scaledIcon);
-             btnhide.setIcon(scaledIconc);
-            btnclose.setIcon(scaledIconh);
+    public void populateTable() {
+    DefaultTableModel model = new DefaultTableModel();
+    model.setDataVector(new Object[][] {}, new Object[] {
+        "👁", "FULL NAME", "COURSE", "USERNAME", "PASSWORD", "UPDATE", "DELETE"
+    });
+
+    try (Connection conn = jinventory.DatabaseConnection.connectDB()) {
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Database Connection Failed!");
+            return;
         }
-    } else {
-        System.out.println("Error: Image not found!");
+
+        // Query to fetch data from users_acc
+        String query = "SELECT lname, sname, mi, sx, course, user, pass FROM users_acc";
+        PreparedStatement stmt = conn.prepareStatement(query);
+        ResultSet rs = stmt.executeQuery();
+
+        while (rs.next()) {
+            String lname = rs.getString("lname");
+            String sname = rs.getString("sname");
+            String mi = rs.getString("mi");
+            String suffix = rs.getString("sx");
+            String course = rs.getString("course");
+            String user = rs.getString("user");
+            String pass = rs.getString("pass");
+
+            // Format name: Lastname, Firstname MI Suffix (if not blank)
+            String fullName = lname + ", " + sname + " " + mi;
+            if (suffix != null && !suffix.trim().isEmpty()) {
+                fullName += " " + suffix;
+            }
+
+            model.addRow(new Object[] {
+                "👁",                       // View button
+                fullName.trim(),            // FULL NAME
+                course,                     // COURSE
+                user,                       // USERNAME
+                pass,                       // PASSWORD
+                "Update",                   // UPDATE button
+                "Delete"                    // DELETE button
+            });
+        }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, "Error fetching data from database: " + e.getMessage());
+        e.printStackTrace();
+    }
+
+    tblclients.setModel(model);
+    tblclients.setAutoCreateRowSorter(true);
+    rowSorter = new TableRowSorter<>(model);
+    tblclients.setRowSorter(rowSorter);
+
+    int viewColumnIndex = 0;
+    int updateColumnIndex = 5;
+    int deleteColumnIndex = 6;
+
+    // Set custom renderers and editors
+    tblclients.getColumnModel().getColumn(viewColumnIndex).setCellRenderer(new ButtonRenderer());
+    tblclients.getColumnModel().getColumn(viewColumnIndex).setCellEditor(new ButtonEditor(new JCheckBox(), "👁", tblclients, this));
+
+    tblclients.getColumnModel().getColumn(updateColumnIndex).setCellRenderer(new ButtonRenderer());
+    tblclients.getColumnModel().getColumn(updateColumnIndex).setCellEditor(new ButtonEditor(new JCheckBox(), "Update", tblclients, this));
+
+    tblclients.getColumnModel().getColumn(deleteColumnIndex).setCellRenderer(new ButtonRenderer());
+    tblclients.getColumnModel().getColumn(deleteColumnIndex).setCellEditor(new ButtonEditor(new JCheckBox(), "Delete", tblclients, this));
+}
+
+class ButtonRenderer extends JButton implements TableCellRenderer {
+    public ButtonRenderer() {
+        setOpaque(true);
+    }
+
+    @Override
+    public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+        setText((value == null) ? "" : value.toString());
+        return this;
     }
 }
 
-    
+class ButtonEditor extends DefaultCellEditor {
+    protected JButton button;
+    private String label;
+    private boolean isPushed;
+    private final String actionType;
+    private final JTable table;  // Reference to JTable
+    private final jadmin parent; // Reference to the parent object (jinventory)
 
+    public ButtonEditor(JCheckBox checkBox, String actionType, JTable table, jadmin parent) {
+        super(checkBox);
+        this.actionType = actionType;
+        this.table = table;
+        this.parent = parent; // Store the parent reference (jinventory instance)
+        button = new JButton(actionType);
+        button.setOpaque(true);
+        button.addActionListener(e -> fireEditingStopped());
+    }
+
+    @Override
+    public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+        label = (value == null) ? "" : value.toString();
+        button.setText(label);
+        isPushed = true;
+        return button;
+    }
+
+    @Override
+    public Object getCellEditorValue() {
+        if (isPushed) {
+            int selectedRow = table.getSelectedRow();
+
+            if (selectedRow != -1) {
+                String fullName = table.getValueAt(selectedRow, 1).toString(); // FULL NAME
+                String course = table.getValueAt(selectedRow, 2).toString();   // COURSE
+                String username = table.getValueAt(selectedRow, 3).toString(); // USERNAME
+                String password = table.getValueAt(selectedRow, 4).toString(); // PASSWORD
+
+                switch (actionType) {
+                    case "👁" -> {
+                        txtname.setText(fullName);
+                        txtcourse.setText(course);
+                        txtuser.setText(username);
+                        txtpass.setText(password);
+                    }
+                    case "Update" -> {
+                        // Handle update action, this could open a new form or edit directly
+                        // For example: open an edit form here or allow inline editing
+                    }
+                    case "Delete" -> {
+                        int confirm = JOptionPane.showConfirmDialog(button, "Are you sure you want to delete this client?", "Confirm Deletion", JOptionPane.YES_NO_OPTION);
+                        if (confirm == JOptionPane.YES_OPTION) {
+                            try (Connection conn = jinventory.DatabaseConnection.connectDB()) {
+                                if (conn == null) {
+                                    JOptionPane.showMessageDialog(null, "Database Connection Failed!", "Error", JOptionPane.ERROR_MESSAGE);
+                                    return label;
+                                }
+
+                                String deleteQuery = "DELETE FROM users_acc WHERE user = ?";
+                                try (PreparedStatement deleteStmt = conn.prepareStatement(deleteQuery)) {
+                                    deleteStmt.setString(1, username);
+                                    int rowsDeleted = deleteStmt.executeUpdate();
+
+                                    if (rowsDeleted > 0) {
+                                        JOptionPane.showMessageDialog(null, "Client deleted successfully!");
+
+                                        if (parent != null) {
+                                            parent.populateTable(); // Refresh table after deletion
+                                        }
+                                    } else {
+                                        JOptionPane.showMessageDialog(null, "Failed to delete client!", "Error", JOptionPane.ERROR_MESSAGE);
+                                    }
+                                }
+                            } catch (SQLException e) {
+                                JOptionPane.showMessageDialog(null, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            }
+        }
+        isPushed = false;
+        return label;
+    }
+
+    @Override
+    public boolean stopCellEditing() {
+        isPushed = false;
+        return super.stopCellEditing();
+    }
+}
+
+      
+        private void setLabelIcon() {
+        // Load the image from resources
+        URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
+        URL imageUrlc = getClass().getClassLoader().getResource("btnhide.png");
+          URL imageUrlh = getClass().getClassLoader().getResource("btnclose.png");
+        if (imageUrl != null) {
+            ImageIcon originalIcon = new ImageIcon(imageUrl);
+            ImageIcon originalIconc = new ImageIcon(imageUrlc);
+            ImageIcon originalIconh = new ImageIcon(imageUrlh);
+            // Scale the image to fit JLabel
+            int labelWidth = jlogo.getWidth();
+            int labelHeight = jlogo.getHeight();
+            int labelWidthc = btnhide.getWidth();
+            int labelHeightc = btnhide.getHeight();
+            int labelWidthh = btnclose.getWidth();
+            int labelHeighth = btnclose.getHeight();
+
+            if (labelWidth > 0 && labelHeight > 0 && labelWidthh > 0 && labelHeighth > 0 && labelWidthc > 0 && labelHeightc > 0) { // Ensure JLabel has valid dimensions
+                Image scaledImage = originalIcon.getImage().getScaledInstance(labelWidth, labelHeight, Image.SCALE_SMOOTH);
+                ImageIcon scaledIcon = new ImageIcon(scaledImage);
+                Image scaledImagec = originalIconc.getImage().getScaledInstance(labelWidthc, labelHeightc, Image.SCALE_SMOOTH);
+                ImageIcon scaledIconc = new ImageIcon(scaledImagec);
+                Image scaledImageh = originalIconh.getImage().getScaledInstance(labelWidthh, labelHeighth, Image.SCALE_SMOOTH);
+                ImageIcon scaledIconh = new ImageIcon(scaledImageh);
+
+                // Set the new icon
+                jlogo.setIcon(scaledIcon);
+                 btnhide.setIcon(scaledIconc);
+                btnclose.setIcon(scaledIconh);
+            }
+        } else {
+            System.out.println("Error: Image not found!");
+        }
+    }
+
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -203,7 +382,7 @@ public class jadmin extends javax.swing.JFrame {
         lblclock = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        jlogo = new javax.swing.JLabel();
         jdash = new javax.swing.JButton();
         jinven = new javax.swing.JButton();
         jtrans = new javax.swing.JButton();
@@ -230,6 +409,8 @@ public class jadmin extends javax.swing.JFrame {
 
         jPanel5.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
+        jSeparator2.setForeground(new java.awt.Color(0, 0, 0));
+
         jLabel3.setFont(new java.awt.Font("Courier New", 3, 24)); // NOI18N
         jLabel3.setText("I N F O R M A T I O N ");
 
@@ -252,38 +433,55 @@ public class jadmin extends javax.swing.JFrame {
         btnchange.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnchange.setLabel("CHANGE PASSWORD"); // NOI18N
 
+        txtuser.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtuserActionPerformed(evt);
+            }
+        });
+
+        txtname.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtnameActionPerformed(evt);
+            }
+        });
+
+        txtcourse.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtcourseActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
         jPanel5Layout.setHorizontalGroup(
             jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jSeparator2)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel5Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel3)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel5Layout.createSequentialGroup()
-                .addGap(19, 19, 19)
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addComponent(lblpass)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtpass))
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addComponent(lbluser)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtuser))
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addComponent(lblcourse)
-                        .addGap(29, 29, 29)
-                        .addComponent(txtcourse))
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addComponent(lblname)
-                        .addGap(51, 51, 51)
-                        .addComponent(txtname))
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addComponent(btnchange)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnlock, javax.swing.GroupLayout.PREFERRED_SIZE, 138, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel3)
+                    .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addGroup(jPanel5Layout.createSequentialGroup()
+                            .addComponent(btnchange)
+                            .addGap(18, 18, 18)
+                            .addComponent(btnlock, javax.swing.GroupLayout.PREFERRED_SIZE, 138, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel5Layout.createSequentialGroup()
+                                .addComponent(lblname)
+                                .addGap(6, 6, 6)
+                                .addComponent(txtname, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel5Layout.createSequentialGroup()
+                                .addComponent(lblcourse)
+                                .addGap(6, 6, 6)
+                                .addComponent(txtcourse))
+                            .addGroup(jPanel5Layout.createSequentialGroup()
+                                .addComponent(lbluser)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtuser))
+                            .addGroup(jPanel5Layout.createSequentialGroup()
+                                .addComponent(lblpass)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtpass)))))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel5Layout.setVerticalGroup(
@@ -323,7 +521,7 @@ public class jadmin extends javax.swing.JFrame {
             .addGroup(jPanel9Layout.createSequentialGroup()
                 .addGap(19, 19, 19)
                 .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(27, Short.MAX_VALUE))
+                .addContainerGap(18, Short.MAX_VALUE))
         );
         jPanel9Layout.setVerticalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -335,6 +533,7 @@ public class jadmin extends javax.swing.JFrame {
 
         jPanel10.setBackground(new java.awt.Color(0, 102, 0));
 
+        tblclients.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         tblclients.setFont(new java.awt.Font("Courier New", 0, 12)); // NOI18N
         tblclients.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -348,15 +547,21 @@ public class jadmin extends javax.swing.JFrame {
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, true
+                false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
+        tblclients.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
         tblclients.setRowMargin(5);
         jScrollPane1.setViewportView(tblclients);
+        if (tblclients.getColumnModel().getColumnCount() > 0) {
+            tblclients.getColumnModel().getColumn(0).setResizable(false);
+            tblclients.getColumnModel().getColumn(1).setResizable(false);
+            tblclients.getColumnModel().getColumn(2).setResizable(false);
+        }
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
@@ -483,11 +688,11 @@ public class jadmin extends javax.swing.JFrame {
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
-        jLabel1.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
+        jlogo.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        jlogo.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jlogo.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel1MouseClicked(evt);
+                jlogoMouseClicked(evt);
             }
         });
 
@@ -532,7 +737,7 @@ public class jadmin extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jlogo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addContainerGap())
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                         .addGap(0, 4, Short.MAX_VALUE)
@@ -547,7 +752,7 @@ public class jadmin extends javax.swing.JFrame {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(24, 24, 24)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jlogo, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(33, 33, 33)
                 .addComponent(jdash, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(37, 37, 37)
@@ -626,17 +831,29 @@ public class jadmin extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_jtransActionPerformed
 
-    private void jLabel1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel1MouseClicked
+    private void jlogoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jlogoMouseClicked
         if (jaccount.getText().equals("admin")){
             
         }
-    }//GEN-LAST:event_jLabel1MouseClicked
+    }//GEN-LAST:event_jlogoMouseClicked
 
     private void jdashActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jdashActionPerformed
        jdashboard dashboard = new jdashboard(account);
        dashboard.setVisible(true);
        this.dispose();
     }//GEN-LAST:event_jdashActionPerformed
+
+    private void txtcourseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtcourseActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtcourseActionPerformed
+
+    private void txtuserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtuserActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtuserActionPerformed
+
+    private void txtnameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtnameActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtnameActionPerformed
 
     /**
      * @param args the command line arguments
@@ -676,7 +893,6 @@ public class jadmin extends javax.swing.JFrame {
     public javax.swing.JButton btnclose;
     public javax.swing.JButton btnhide;
     public javax.swing.JButton btnlock;
-    public javax.swing.JLabel jLabel1;
     public javax.swing.JLabel jLabel2;
     public javax.swing.JLabel jLabel3;
     public javax.swing.JPanel jPanel1;
@@ -693,6 +909,7 @@ public class jadmin extends javax.swing.JFrame {
     public javax.swing.JButton jdash;
     public javax.swing.JButton jexit;
     public javax.swing.JButton jinven;
+    public javax.swing.JLabel jlogo;
     public javax.swing.JButton jtrans;
     public javax.swing.JLabel lblclock;
     public javax.swing.JLabel lblcourse;

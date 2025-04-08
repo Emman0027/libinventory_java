@@ -1,8 +1,10 @@
 package com.inventory.libinventory;
 
+import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.net.URL;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -10,6 +12,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
@@ -39,7 +42,7 @@ public class jadditem extends javax.swing.JFrame {
        initComponents(); // Initialize UI components first!
        setLocationRelativeTo(null); // Center window after components are initialized
        this.sbtring = "Guest";
-       
+       setLabelIcon();
        
        txtrec.setEditable(false);
        txtrec.setText(sbtring);
@@ -92,7 +95,7 @@ public class jadditem extends javax.swing.JFrame {
         txtrec.setEditable(false);
         txtrec.setText(sbtring);
         this.inventoryForm = inventoryForm;
-    
+        setLabelIcon();
        // Add mouse listener to make jpanel_form draggable
         jPanel2.addMouseListener(new MouseAdapter() {
             @Override
@@ -119,7 +122,8 @@ public class jadditem extends javax.swing.JFrame {
        initComponents(); // Initialize UI
        setLocationRelativeTo(null); // Center form
        this.update = update;
-
+       setLabelIcon();
+       
        // Check if parent is a valid jinventory instance
        if (parent instanceof jinventory) {
            this.inventoryForm = (jinventory) parent; // Store reference properly
@@ -167,11 +171,11 @@ public class jadditem extends javax.swing.JFrame {
        });
    }
 
-      public void refreshInventory() {
+    public void refreshInventory() {
         inventoryForm.populateTable();  // Call the populateTable method in jinventory to refresh the data
     }
     
-     public class DatabaseConnection {
+    public class DatabaseConnection {
         private static final String URL = "jdbc:mysql://localhost:3306/libinven";
         private static final String USER = "root";
         private static final String PASSWORD = "";
@@ -191,6 +195,32 @@ public class jadditem extends javax.swing.JFrame {
         }
     }
     
+    private void setLabelIcon() {
+        // Load the image from resources
+       
+          URL imageUrlh = getClass().getClassLoader().getResource("btnclose.png");
+
+        if (imageUrlh != null) {
+           
+            ImageIcon originalIconh = new ImageIcon(imageUrlh);
+
+            // Scale the image to fit JLabel
+          
+            int labelWidthh = btnclose.getWidth();
+            int labelHeighth = btnclose.getHeight();
+
+            if (labelWidthh > 0 && labelHeighth > 0 ) { // Ensure JLabel has valid dimensions
+               
+                Image scaledImageh = originalIconh.getImage().getScaledInstance(labelWidthh, labelHeighth, Image.SCALE_SMOOTH);
+                ImageIcon scaledIconh = new ImageIcon(scaledImageh);
+
+                btnclose.setIcon(scaledIconh);
+
+            }
+        } else {
+            System.out.println("Error: Image not found!");
+        }
+    }
     
     
     /**

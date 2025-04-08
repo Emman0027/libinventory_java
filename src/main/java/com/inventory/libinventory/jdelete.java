@@ -1,5 +1,9 @@
 package com.inventory.libinventory;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -15,6 +19,7 @@ import java.text.SimpleDateFormat;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.text.AbstractDocument;
@@ -42,7 +47,10 @@ public class jdelete extends javax.swing.JFrame {
        initComponents(); // Initialize UI components first!
        setLocationRelativeTo(null); // Center window after components are initialized
        this.sbtring = "Guest";
-    
+        setLabelIcon();
+        jPanel3.setOpaque(false);
+        jPanel3.setBackground(new Color(255, 255, 255, 200)); // Adjust alpha (last value) from 0 to 255
+        
     }
     
     public jdelete(String sbtring, String update,jinventory inventoryForm) {
@@ -51,7 +59,7 @@ public class jdelete extends javax.swing.JFrame {
         lblForm.setText(update);
         setLocationRelativeTo(null); 
         this.sbtring = sbtring;
-     
+        setLabelIcon();
         this.inventoryForm = inventoryForm;
     
        // Add mouse listener to make jpanel_form draggable
@@ -91,7 +99,7 @@ public class jdelete extends javax.swing.JFrame {
        // Populate text fields with selected row data
        lblForm.setText(update);
     
-       txtfd.setText(fd);
+      
 
 
        // Convert String to Date for txtad (date field)
@@ -125,38 +133,71 @@ public class jdelete extends javax.swing.JFrame {
        });
    }
 
-        
-       private static void setLabelIcon() {
-        // Load the image for the close button
-        URL closeImageUrl = FormattedTextFieldExample.class.getClassLoader().getResource("btnclose.png");
-        if (closeImageUrl != null) {
-            ImageIcon originalIcon = new ImageIcon(closeImageUrl);
-            int width = btnclose.getWidth();
-            int height = btnclose.getHeight();
+       
+   private void setLabelIcon() {
+    URL imageUrl = getClass().getClassLoader().getResource("plmunbldng2.png");
 
-            if (width > 0 && height > 0) {
-                Image scaledImage = originalIcon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
-                btnclose.setIcon(new ImageIcon(scaledImage));
+    if (imageUrl != null) {
+        Image backgroundImage = new ImageIcon(imageUrl).getImage();
+
+        // Create a new JPanel that draws the background
+        JPanel backgroundPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+            }
+        };
+
+        backgroundPanel.setLayout(null); // so your existing components keep their positions
+
+        // Move all existing components from content pane to background panel
+        Component[] components = getContentPane().getComponents();
+        for (Component comp : components) {
+            backgroundPanel.add(comp);
+        }
+
+        setContentPane(backgroundPanel); // replace content pane with background panel
+        revalidate();
+        repaint();
+        
+        
+         // Load the image from resources
+       
+          URL imageUrlh = getClass().getClassLoader().getResource("btnclose.png");
+
+        if (imageUrlh != null) {
+           
+            ImageIcon originalIconh = new ImageIcon(imageUrlh);
+
+            // Scale the image to fit JLabel
+          
+            int labelWidthh = btnclose.getWidth();
+            int labelHeighth = btnclose.getHeight();
+
+            if (labelWidthh > 0 && labelHeighth > 0 ) { // Ensure JLabel has valid dimensions
+               
+                Image scaledImageh = originalIconh.getImage().getScaledInstance(labelWidthh, labelHeighth, Image.SCALE_SMOOTH);
+                ImageIcon scaledIconh = new ImageIcon(scaledImageh);
+
+                btnclose.setIcon(scaledIconh);
+
             }
         } else {
-            System.out.println("Error: btnclose.png not found!");
+            System.out.println("Error: Image not found!");
         }
-
-        // Load the image for the panel background
-        URL bgImageUrl = FormattedTextFieldExample.class.getClassLoader().getResource("background.jpg");
-        if (bgImageUrl != null) {
-            ImageIcon bgIcon = new ImageIcon(bgImageUrl);
-            Image scaledBg = bgIcon.getImage().getScaledInstance(panel_bg.getWidth(), panel_bg.getHeight(), Image.SCALE_SMOOTH);
-            panel_bg.setIcon(new ImageIcon(scaledBg));
-        } else {
-            System.out.println("Error: background.jpg not found!");
-        }
+    } else {
+        System.out.println("Image not found.");
     }
+}
+
+ 
 
       public void refreshInventory() {
         inventoryForm.populateTable();  // Call the populateTable method in jinventory to refresh the data
     }
-    
+ 
+   
      public class DatabaseConnection {
         private static final String URL = "jdbc:mysql://localhost:3306/libinven";
         private static final String USER = "root";
@@ -189,7 +230,6 @@ public class jdelete extends javax.swing.JFrame {
     private void initComponents() {
 
         jYearChooser1 = new com.toedter.calendar.JYearChooser();
-        panel_bg = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         lblForm = new javax.swing.JLabel();
         btnclose = new javax.swing.JButton();
@@ -197,15 +237,13 @@ public class jdelete extends javax.swing.JFrame {
         label2 = new java.awt.Label();
         label1 = new java.awt.Label();
         button1 = new java.awt.Button();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        txtfd = new javax.swing.JTextArea();
+        jPasswordField1 = new javax.swing.JPasswordField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("LibInven");
         setUndecorated(true);
         setResizable(false);
         setType(java.awt.Window.Type.POPUP);
-
-        panel_bg.setBackground(new java.awt.Color(255, 255, 255));
 
         jPanel2.setBackground(new java.awt.Color(51, 153, 0));
 
@@ -229,8 +267,8 @@ public class jdelete extends javax.swing.JFrame {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblForm)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 689, Short.MAX_VALUE)
+                .addComponent(lblForm, javax.swing.GroupLayout.PREFERRED_SIZE, 132, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -247,9 +285,11 @@ public class jdelete extends javax.swing.JFrame {
         jPanel3.setBackground(new java.awt.Color(0, 102, 0));
 
         label2.setFont(new java.awt.Font("Gill Sans MT", 0, 14)); // NOI18N
+        label2.setForeground(new java.awt.Color(255, 255, 255));
         label2.setText("To confirm deletion, please enter your password below:");
 
         label1.setFont(new java.awt.Font("Gill Sans MT", 0, 18)); // NOI18N
+        label1.setForeground(new java.awt.Color(255, 255, 255));
         label1.setText("Are you sure you want to delete this form?");
 
         button1.setLabel("CONFIRM");
@@ -259,78 +299,58 @@ public class jdelete extends javax.swing.JFrame {
             }
         });
 
-        txtfd.setColumns(20);
-        txtfd.setRows(5);
-        jScrollPane1.setViewportView(txtfd);
+        jPasswordField1.setHorizontalAlignment(javax.swing.JTextField.CENTER);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 473, Short.MAX_VALUE)
-            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(jPanel3Layout.createSequentialGroup()
-                    .addContainerGap()
-                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 212, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(button1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(171, 171, 171))
-                        .addGroup(jPanel3Layout.createSequentialGroup()
-                            .addGap(67, 67, 67)
-                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(label2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(label1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 453, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap(63, Short.MAX_VALUE)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(label1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(label2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(63, 63, 63))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                        .addComponent(button1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(198, 198, 198))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                        .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, 204, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(133, 133, 133))))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 162, Short.MAX_VALUE)
-            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(jPanel3Layout.createSequentialGroup()
-                    .addContainerGap()
-                    .addComponent(label1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(label2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(25, 25, 25)
-                    .addComponent(button1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap()))
-        );
-
-        javax.swing.GroupLayout panel_bgLayout = new javax.swing.GroupLayout(panel_bg);
-        panel_bg.setLayout(panel_bgLayout);
-        panel_bgLayout.setHorizontalGroup(
-            panel_bgLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(panel_bgLayout.createSequentialGroup()
-                .addGap(164, 164, 164)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(211, Short.MAX_VALUE))
-        );
-        panel_bgLayout.setVerticalGroup(
-            panel_bgLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panel_bgLayout.createSequentialGroup()
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(30, 30, 30)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(36, Short.MAX_VALUE))
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addComponent(label1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(label2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(button1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(21, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(panel_bg, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(44, 44, 44)
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(44, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(panel_bg, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(28, 28, 28)
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 28, Short.MAX_VALUE))
         );
 
         pack();
@@ -386,12 +406,10 @@ public class jdelete extends javax.swing.JFrame {
     public java.awt.Button button1;
     public javax.swing.JPanel jPanel2;
     public javax.swing.JPanel jPanel3;
-    public javax.swing.JScrollPane jScrollPane1;
+    public javax.swing.JPasswordField jPasswordField1;
     public com.toedter.calendar.JYearChooser jYearChooser1;
     public java.awt.Label label1;
     public java.awt.Label label2;
     public javax.swing.JLabel lblForm;
-    public javax.swing.JPanel panel_bg;
-    public javax.swing.JTextArea txtfd;
     // End of variables declaration//GEN-END:variables
 }

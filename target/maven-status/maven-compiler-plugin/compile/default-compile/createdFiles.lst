@@ -1,7 +1,9 @@
+com\inventory\libinventory\jadmin$12.class
 com\inventory\libinventory\jdashboard$DatabaseConnection.class
 com\inventory\libinventory\jdashboard$12.class
 com\inventory\libinventory\jtransaction$DatabaseConnection.class
 com\inventory\libinventory\jadditem$1.class
+com\inventory\libinventory\jregister$9.class
 com\inventory\libinventory\jtransaction$3.class
 com\inventory\libinventory\jadmin$7.class
 com\inventory\libinventory\jinventory$ButtonRenderer.class
@@ -16,6 +18,7 @@ com\inventory\libinventory\jinventory$1.class
 com\inventory\libinventory\jdashboard$5.class
 com\inventory\libinventory\jregister$4.class
 com\inventory\libinventory\jadditem.class
+com\inventory\libinventory\jregister$10.class
 com\inventory\libinventory\jlogin$6.class
 com\inventory\libinventory\jinventory$4.class
 com\inventory\libinventory\jdashboard$2.class
@@ -27,6 +30,7 @@ com\inventory\libinventory\jinventory$10.class
 com\inventory\libinventory\jadmin$5.class
 com\inventory\libinventory\jdashboard$8.class
 com\inventory\libinventory\jinventory$7.class
+com\inventory\libinventory\jadmin$10.class
 com\inventory\libinventory\jlogin$3.class
 com\inventory\libinventory\jdelete$5.class
 com\inventory\libinventory\jadditem$6.class
@@ -38,10 +42,13 @@ com\inventory\libinventory\jinventory$6.class
 com\inventory\libinventory\jdashboard$7.class
 com\inventory\libinventory\jinventory$DatabaseConnection.class
 com\inventory\libinventory\jlogin.class
+com\inventory\libinventory\jadmin$11.class
 com\inventory\libinventory\jregister$8.class
+com\inventory\libinventory\jregister$11.class
 com\inventory\libinventory\jadmin.class
 com\inventory\libinventory\jdelete.class
 com\inventory\libinventory\jtransaction$1.class
+com\inventory\libinventory\jadmin$ButtonEditor.class
 com\inventory\libinventory\jlogin$4.class
 com\inventory\libinventory\jadditem$11.class
 com\inventory\libinventory\jregister$2.class
@@ -73,6 +80,7 @@ com\inventory\libinventory\jinventory.class
 com\inventory\libinventory\jtransaction$2.class
 com\inventory\libinventory\jadmin$DatabaseConnection.class
 com\inventory\libinventory\jadmin$6.class
+com\inventory\libinventory\jdelete$8.class
 com\inventory\libinventory\jdelete$DatabaseConnection.class
 com\inventory\libinventory\jtransaction$5.class
 com\inventory\libinventory\jadmin$8.class
@@ -82,7 +90,6 @@ com\inventory\libinventory\jadmin$2.class
 com\inventory\libinventory\jadditem$3.class
 com\inventory\libinventory\jinventory$13.class
 com\inventory\libinventory\jdashboard$10.class
-com\inventory\libinventory\jdelete$BackgroundPanel.class
 com\inventory\libinventory\jdelete$2.class
 com\inventory\libinventory\jlogin$7.class
 com\inventory\libinventory\jregister$6.class
@@ -90,6 +97,7 @@ com\inventory\libinventory\jadmin$1.class
 com\inventory\libinventory\jdashboard$4.class
 com\inventory\libinventory\jinventory$9.class
 com\inventory\libinventory\jinventory$12.class
+com\inventory\libinventory\jadmin$ButtonRenderer.class
 com\inventory\libinventory\jtransaction$4.class
 com\inventory\libinventory\jtransaction$ButtonRenderer.class
 com\inventory\libinventory\jadditem$4.class

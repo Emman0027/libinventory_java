@@ -902,7 +902,7 @@ public class jdashboard extends javax.swing.JFrame {
           
         if (account.equals("admin")) {
             System.out.println("Condition met: Opening jadmin");
-            jadmin admin = new jadmin();
+            jadmin admin = new jadmin(account);
             admin.setVisible(true);
             this.dispose();
         }
