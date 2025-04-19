@@ -165,7 +165,7 @@
         </Component>
         <Component class="javax.swing.JLabel" name="lblname">
           <Properties>
-            <Property name="text" type="java.lang.String" value="USERNAME:"/>
+            <Property name="text" type="java.lang.String" value="STUDENT ID:"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JButton" name="btnSwitch">

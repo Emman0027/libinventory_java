@@ -141,7 +141,7 @@ public class jregister extends javax.swing.JFrame {
 
         lblpass.setText("PASSWORD:");
 
-        lblname.setText("USERNAME:");
+        lblname.setText("STUDENT ID:");
 
         btnSwitch.setText("<html><u>Log In</u></html>"); // NOI18N
         btnSwitch.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
@@ -192,7 +192,7 @@ public class jregister extends javax.swing.JFrame {
 
         lblname5.setText("LASTNAME:");
 
-        cbcourse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Bachelor of Science in Social Work", "Bachelor of Science in Accountancy", "Bachelor of Secondary Education", "Bachelor of Elementary Education", "Bachelor of Science in Psychology", "Bachelor of Science in Criminology", "Bachelor of Arts in Political Science", "Bachelor of Science in Computer Science", "Bachelor of Science in Information Technology", "Associated in Computer Technology", "Bachelor of Science in Business Administration", "Bachelor of Arts in Communication", " " }));
+        cbcourse.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "BSW", "BSA", "BSEd", "BEED", "BS Psychology", "BSCrim", "PolScie", "BSCS", "BSIT", "ACT", "BSBA", "BACOM", " " }));
 
         txtSuffix.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -205,7 +205,7 @@ public class jregister extends javax.swing.JFrame {
         jpanel_formLayout.setHorizontalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jpanel_formLayout.createSequentialGroup()
-                .addContainerGap(35, Short.MAX_VALUE)
+                .addContainerGap(32, Short.MAX_VALUE)
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
                         .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -229,9 +229,11 @@ public class jregister extends javax.swing.JFrame {
                                     .addGroup(jpanel_formLayout.createSequentialGroup()
                                         .addGap(21, 21, 21)
                                         .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(txtpass)
                                             .addComponent(txtuser, javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(cbcourse, 0, 274, Short.MAX_VALUE)))))
+                                            .addComponent(cbcourse, 0, 274, Short.MAX_VALUE)))
+                                    .addGroup(jpanel_formLayout.createSequentialGroup()
+                                        .addGap(18, 18, 18)
+                                        .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE))))
                             .addGroup(jpanel_formLayout.createSequentialGroup()
                                 .addGap(4, 4, 4)
                                 .addComponent(lblname1)
@@ -284,15 +286,11 @@ public class jregister extends javax.swing.JFrame {
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblname))
-                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jpanel_formLayout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblpass))
-                    .addGroup(jpanel_formLayout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addGap(18, 18, 18)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblpass))
+                .addGap(18, 32, Short.MAX_VALUE)
                 .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -367,7 +365,8 @@ public class jregister extends javax.swing.JFrame {
                 }
             });
         } catch (java.text.ParseException e) {
-            e.printStackTrace(); // Or handle it with a JOptionPane if preferred
+           
+            
         }
 
     }

@@ -1,9 +1,9 @@
 package com.inventory.libinventory;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
+import java.awt.HeadlessException;
 import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -14,19 +14,12 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.text.AbstractDocument;
-import javax.swing.text.AttributeSet;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.DocumentFilter;
-import javax.swing.text.MaskFormatter;
+import org.mindrot.jbcrypt.BCrypt;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -41,7 +34,9 @@ public class jdelete extends javax.swing.JFrame {
     private static int mouseX, mouseY; // Store mouse position
     public String sbtring;
     public String update;
+    public String acc;
     private jinventory inventoryForm;
+    
     public jdelete() {
         
        initComponents(); // Initialize UI components first!
@@ -50,67 +45,23 @@ public class jdelete extends javax.swing.JFrame {
         setLabelIcon();
         jPanel3.setOpaque(false);
         jPanel3.setBackground(new Color(255, 255, 255, 200)); // Adjust alpha (last value) from 0 to 255
-        
+         System.out.println(acc);
     }
     
-    public jdelete(String sbtring, String update,jinventory inventoryForm) {
-        initComponents(); // Initialize UI components first!
-        this.update = update;
-        lblForm.setText(update);
-        setLocationRelativeTo(null); 
-        this.sbtring = sbtring;
-        setLabelIcon();
-        this.inventoryForm = inventoryForm;
     
-       // Add mouse listener to make jpanel_form draggable
-        jPanel2.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed(MouseEvent e) {
-                mouseX = e.getX();
-                mouseY = e.getY();
-            }
-        });
-
-        jPanel2.addMouseMotionListener(new MouseMotionAdapter() {
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                // Get the parent JFrame
-                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel2);
-                if (frame != null) { // Ensure frame exists
-                    int x = frame.getLocation().x + e.getX() - mouseX;
-                    int y = frame.getLocation().y + e.getY() - mouseY;
-                    frame.setLocation(x, y);
-                }
-            }
-        });
-    }
-    public jdelete(String update, String sn, String fd, String cat, String ad, String qt, String rm, String snum, Object parent) {
+    public jdelete(String acc, String sbtring, Object parent) {
        initComponents(); // Initialize UI
        setLocationRelativeTo(null); // Center form
-       this.update = update;
-
        // Check if parent is a valid jinventory instance
        if (parent instanceof jinventory) {
            this.inventoryForm = (jinventory) parent; // Store reference properly
        } else {
            this.inventoryForm = null; // Handle null case
        }
-
-       // Populate text fields with selected row data
-       lblForm.setText(update);
-    
-      
-
-
-       // Convert String to Date for txtad (date field)
-       try {
-           java.util.Date parsedDate = new SimpleDateFormat("yyyy-MM-dd").parse(ad);
-         
-       } catch (ParseException e) {
-           e.printStackTrace(); // Log error for debugging
-       }
-
-      
+       this.sbtring = sbtring;
+       this.acc = acc;
+       System.out.println(acc);
+       setLabelIcon();
        // Add mouse listener to make jpanel_form draggable
        jPanel2.addMouseListener(new MouseAdapter() {
            @Override
@@ -234,10 +185,10 @@ public class jdelete extends javax.swing.JFrame {
         lblForm = new javax.swing.JLabel();
         btnclose = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
-        label2 = new java.awt.Label();
-        label1 = new java.awt.Label();
-        button1 = new java.awt.Button();
-        jPasswordField1 = new javax.swing.JPasswordField();
+        btndelete = new java.awt.Button();
+        jpass = new javax.swing.JPasswordField();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("LibInven");
@@ -282,55 +233,61 @@ public class jdelete extends javax.swing.JFrame {
                 .addContainerGap())
         );
 
-        jPanel3.setBackground(new java.awt.Color(0, 102, 0));
+        jPanel3.setBackground(new java.awt.Color(153, 153, 153));
 
-        label2.setFont(new java.awt.Font("Gill Sans MT", 0, 14)); // NOI18N
-        label2.setForeground(new java.awt.Color(255, 255, 255));
-        label2.setText("To confirm deletion, please enter your password below:");
-
-        label1.setFont(new java.awt.Font("Gill Sans MT", 0, 18)); // NOI18N
-        label1.setForeground(new java.awt.Color(255, 255, 255));
-        label1.setText("Are you sure you want to delete this form?");
-
-        button1.setLabel("CONFIRM");
-        button1.addActionListener(new java.awt.event.ActionListener() {
+        btndelete.setLabel("CONFIRM");
+        btndelete.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                button1ActionPerformed(evt);
+                btndeleteActionPerformed(evt);
             }
         });
 
-        jPasswordField1.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        jpass.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+
+        jLabel1.setFont(new java.awt.Font("Gill Sans MT", 1, 18)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Are you sure you want to delete this form?");
+        jLabel1.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+
+        jLabel2.setFont(new java.awt.Font("Gill Sans MT", 1, 14)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel2.setText("To confirm deletion, please enter your password below:");
+        jLabel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap(63, Short.MAX_VALUE)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(label1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(label2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(63, 63, 63))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addComponent(button1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(198, 198, 198))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, 204, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(133, 133, 133))))
+                .addGap(190, 190, 190)
+                .addComponent(btndelete, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, 463, Short.MAX_VALUE)
+                .addContainerGap())
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jpass, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(135, 135, 135))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(28, 28, 28)
+                .addComponent(jLabel1)
                 .addGap(18, 18, 18)
-                .addComponent(label1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(label2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(button1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jpass, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(25, 25, 25)
+                .addComponent(btndelete, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(21, Short.MAX_VALUE))
         );
 
@@ -340,17 +297,17 @@ public class jdelete extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
-                .addGap(44, 44, 44)
+                .addGap(32, 32, 32)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(44, Short.MAX_VALUE))
+                .addContainerGap(32, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(28, 28, 28)
+                .addGap(19, 19, 19)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 28, Short.MAX_VALUE))
+                .addGap(0, 13, Short.MAX_VALUE))
         );
 
         pack();
@@ -360,11 +317,86 @@ public class jdelete extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_btncloseActionPerformed
 
-    private void button1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_button1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_button1ActionPerformed
+    private void btndeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btndeleteActionPerformed
+          try {
+            String serialNumber = sbtring; // ✅ Replace with actual serial number variable
+            String account = acc;          // ✅ Replace with actual account/user variable
+            String passwordInput = String.valueOf(jpass.getPassword()).trim();
+
+            System.out.println(account);
+            if (serialNumber == null || serialNumber.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Serial number is required to delete!", "Warning", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            if (account == null || account.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Account value is required to delete!", "Warning", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            if (passwordInput == null || passwordInput.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Password is required!", "Warning", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            String url = "jdbc:mysql://localhost:3306/libinven";
+            String dbUser = "root";
+            String dbPass = "";
+
+            try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
+
+                // Step 1: Check if the user exists
+                String checkUserQuery = "SELECT pass FROM users WHERE user = ?";
+                try (PreparedStatement pstmt = conn.prepareStatement(checkUserQuery)) {
+                    pstmt.setString(1, account);
+                    try (ResultSet rs = pstmt.executeQuery()) {
+                        if (rs.next()) {
+                            String storedPassword = rs.getString("pass");
+
+                            // ✅ Use BCrypt to verify password
+                            if (BCrypt.checkpw(passwordInput, storedPassword)) {
+
+                                // Step 2: Proceed to delete
+                                String deleteQuery = "DELETE FROM tblbooks WHERE sn = ?";
+                                try (PreparedStatement deleteStmt = conn.prepareStatement(deleteQuery)) {
+                                    deleteStmt.setString(1, serialNumber);
+                                    int rowsDeleted = deleteStmt.executeUpdate();
+                                    if (rowsDeleted > 0) {
+                                        JOptionPane.showMessageDialog(null, "Book deleted successfully!");
+
+                                        if (inventoryForm != null) {
+                                            inventoryForm.populateTable();
+                                        } else {
+                                            JOptionPane.showMessageDialog(null, "⚠️ Parent reference is null! Check how `jadditem` is opened.", "Error", JOptionPane.ERROR_MESSAGE);
+                                        }
+
+                                        this.dispose(); // Close form
+                                    } else {
+                                        JOptionPane.showMessageDialog(null, "No book found with that Serial Number.", "Error", JOptionPane.ERROR_MESSAGE);
+                                    }
+                                }
+
+                            } else {
+                                JOptionPane.showMessageDialog(null, "Incorrect password!", "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+
+                        } else {
+                            JOptionPane.showMessageDialog(null, "User not found!", "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+            }
+
+        } catch (ClassNotFoundException | SQLException e) {
+            JOptionPane.showMessageDialog(null, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (HeadlessException e) {
+            JOptionPane.showMessageDialog(null, "Unexpected error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btndeleteActionPerformed
 
 
+    
     /**
      * @param args the command line arguments
      */
@@ -394,22 +426,20 @@ public class jdelete extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new jdelete().setVisible(true);
-            }
+        java.awt.EventQueue.invokeLater(() -> {
+            new jdelete().setVisible(true);
         });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     public javax.swing.JButton btnclose;
-    public java.awt.Button button1;
+    public java.awt.Button btndelete;
+    public javax.swing.JLabel jLabel1;
+    public javax.swing.JLabel jLabel2;
     public javax.swing.JPanel jPanel2;
     public javax.swing.JPanel jPanel3;
-    public javax.swing.JPasswordField jPasswordField1;
     public com.toedter.calendar.JYearChooser jYearChooser1;
-    public java.awt.Label label1;
-    public java.awt.Label label2;
+    public javax.swing.JPasswordField jpass;
     public javax.swing.JLabel lblForm;
     // End of variables declaration//GEN-END:variables
 }

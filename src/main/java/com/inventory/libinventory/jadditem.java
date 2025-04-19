@@ -15,12 +15,7 @@ import java.text.SimpleDateFormat;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
-import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.text.AbstractDocument;
-import javax.swing.text.AttributeSet;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.DocumentFilter;
 import javax.swing.text.MaskFormatter;
 
 /*
@@ -52,7 +47,6 @@ public class jadditem extends javax.swing.JFrame {
         usersnum.setValidCharacters("0123456789"); // Allow only numbers
         txtqt.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(usersnum));
         } catch (ParseException e) {
-            e.printStackTrace();
         }
         
         try {
@@ -60,7 +54,6 @@ public class jadditem extends javax.swing.JFrame {
             snFormatter.setValidCharacters("0123456789"); // Only numbers allowed
             txtsn.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(snFormatter));
         } catch (ParseException e) {
-            e.printStackTrace();
         }
         
          // Add mouse listener to make jpanel_form draggable
@@ -142,7 +135,8 @@ public class jadditem extends javax.swing.JFrame {
            java.util.Date parsedDate = new SimpleDateFormat("yyyy-MM-dd").parse(ad);
            txtad.setDate(parsedDate);
        } catch (ParseException e) {
-           e.printStackTrace(); // Log error for debugging
+           // Log error for debugging
+           
        }
 
        txtqt.setText(qt);
@@ -592,10 +586,8 @@ public class jadditem extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new jadditem().setVisible(true);
-            }
+        java.awt.EventQueue.invokeLater(() -> {
+            new jadditem().setVisible(true);
         });
     }
 

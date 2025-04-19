@@ -6,8 +6,6 @@ package com.inventory.libinventory;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.awt.event.FocusEvent;
-import java.awt.event.FocusListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -265,7 +263,7 @@ public class jinventory extends javax.swing.JFrame {
 
 
 
-   public void populateTable() {
+   public final void populateTable() {
     DefaultTableModel model = new DefaultTableModel();
     model.setDataVector(new Object[][] {}, new Object[] {
         "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
@@ -291,7 +289,7 @@ public class jinventory extends javax.swing.JFrame {
         }
     } catch (Exception e) {
         JOptionPane.showMessageDialog(null, "Error fetching data from database: " + e.getMessage());
-        e.printStackTrace(); // Print stack trace for debugging
+        // Print stack trace for debugging
     }
 
     tbldata.setModel(model);
@@ -314,110 +312,88 @@ public class jinventory extends javax.swing.JFrame {
 
 
 
-class ButtonRenderer extends JButton implements TableCellRenderer {
-    public ButtonRenderer() {
-        setOpaque(true);
-    }
+        class ButtonRenderer extends JButton implements TableCellRenderer {
+            public ButtonRenderer() {
+                setOpaque(true);
+            }
 
-    @Override
-    public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-        setText((value == null) ? "" : value.toString());
-        return this;
-    }
-}
-
-    class ButtonEditor extends DefaultCellEditor {
-        protected JButton button;
-        private String label;
-        private boolean isPushed;
-        private final String actionType;
-        private final JTable table;  // Reference to JTable
-        private final jinventory parent; // Reference to the parent object (jinventory)
-
-        public ButtonEditor(JCheckBox checkBox, String actionType, JTable table, jinventory parent) {
-            super(checkBox);
-            this.actionType = actionType;
-            this.table = table;
-            this.parent = parent; // Store the parent reference (jinventory instance)
-            button = new JButton(actionType);
-            button.setOpaque(true);
-            button.addActionListener(e -> fireEditingStopped());
-        }
-
-        @Override
-        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
-            label = (value == null) ? "" : value.toString();
-            button.setText(label);
-            isPushed = true;
-            return button;
-        }
-
-    @Override
-    public Object getCellEditorValue() {
-        if (isPushed) {
-            int selectedRow = table.getSelectedRow(); // Get selected row
-
-            if (selectedRow != -1) { // Ensure row is selected
-                String sn = table.getValueAt(selectedRow, 0).toString();
-                String fd = table.getValueAt(selectedRow, 1).toString();
-                String cat = table.getValueAt(selectedRow, 2).toString();
-                String ad = table.getValueAt(selectedRow, 3).toString();
-                String qt = table.getValueAt(selectedRow, 4).toString();
-                String rm = table.getValueAt(selectedRow, 5).toString();
-                String snum = table.getValueAt(selectedRow, 6).toString();
-
-                if (actionType.equals("Update")) {
-                    if (parent instanceof jinventory) {
-                        jadditem additem = new jadditem("UPDATE ITEM FORM", sn, fd, cat, ad, qt, rm, snum, parent);
-                        additem.setVisible(true);
-                    } else {
-                        JOptionPane.showMessageDialog(null, "⚠️ Parent reference is invalid or null!", "Error", JOptionPane.ERROR_MESSAGE);
-                    }
-                } else if (actionType.equals("Delete")) {
-                    int confirm = JOptionPane.showConfirmDialog(button, "Are you sure you want to delete this item?", "Confirm Deletion", JOptionPane.YES_NO_OPTION);
-
-                    if (confirm == JOptionPane.YES_OPTION) {
-                        try (Connection conn = DatabaseConnection.connectDB()) {
-                            if (conn == null) {
-                                JOptionPane.showMessageDialog(null, "Database Connection Failed!", "Error", JOptionPane.ERROR_MESSAGE);
-                                return label;
-                            }
-
-                            String deleteQuery = "DELETE FROM tblbooks WHERE sn = ?";
-                            try (PreparedStatement deleteStmt = conn.prepareStatement(deleteQuery)) {
-                                deleteStmt.setString(1, sn);
-                                int rowsDeleted = deleteStmt.executeUpdate();
-
-                                if (rowsDeleted > 0) {
-                                    JOptionPane.showMessageDialog(null, "Item deleted successfully!");
-
-                                    if (parent instanceof jinventory) {
-                                        ((jinventory) parent).populateTable(); // Refresh table
-                                    }
-                                } else {
-                                    JOptionPane.showMessageDialog(null, "Failed to delete item!", "Error", JOptionPane.ERROR_MESSAGE);
-                                }
-                            }
-                        } catch (SQLException e) {
-                            JOptionPane.showMessageDialog(null, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-                        }
-                    }
-                }
-            } else {
-                JOptionPane.showMessageDialog(null, "⚠️ No row selected!", "Error", JOptionPane.WARNING_MESSAGE);
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+                setText((value == null) ? "" : value.toString());
+                return this;
             }
         }
-        isPushed = false;
-        return label;
-    }
+
+            class ButtonEditor extends DefaultCellEditor {
+                protected JButton button;
+                private String label;
+                private boolean isPushed;
+                private final String actionType;
+                private final JTable table;  // Reference to JTable
+                private final jinventory parent; // Reference to the parent object (jinventory)
+
+                public ButtonEditor(JCheckBox checkBox, String actionType, JTable table, jinventory parent) {
+                    super(checkBox);
+                    this.actionType = actionType;
+                    this.table = table;
+                    this.parent = parent; // Store the parent reference (jinventory instance)
+                    button = new JButton(actionType);
+                    button.setOpaque(true);
+                    button.addActionListener(e -> fireEditingStopped());
+                }
+
+                @Override
+                public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+                    label = (value == null) ? "" : value.toString();
+                    button.setText(label);
+                    isPushed = true;
+                    return button;
+                }
+
+            @Override
+            public Object getCellEditorValue() {
+                if (isPushed) {
+                    int selectedRow = table.getSelectedRow(); // Get selected row
+
+                    if (selectedRow != -1) { // Ensure row is selected
+                        String sn = table.getValueAt(selectedRow, 0).toString();
+                        String fd = table.getValueAt(selectedRow, 1).toString();
+                        String cat = table.getValueAt(selectedRow, 2).toString();
+                        String ad = table.getValueAt(selectedRow, 3).toString();
+                        String qt = table.getValueAt(selectedRow, 4).toString();
+                        String rm = table.getValueAt(selectedRow, 5).toString();
+                        String snum = table.getValueAt(selectedRow, 6).toString();
+                        String acc = jaccount.getText().replace("User: ", "");
+                        if (actionType.equals("Update")) {
+                            if (parent instanceof jinventory) {
+                                jadditem additem = new jadditem("UPDATE ITEM FORM", sn, fd, cat, ad, qt, rm, snum, parent);
+                                additem.setVisible(true);
+                            } else {
+                                JOptionPane.showMessageDialog(null, "⚠️ Parent reference is invalid or null!", "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        } else if (actionType.equals("Delete")) {
+                            if (parent instanceof jinventory) {
+                                jdelete deleteitem = new jdelete(acc, sn, parent);
+                                deleteitem.setVisible(true);
+                            } else {
+                                JOptionPane.showMessageDialog(null, "⚠️ Parent reference is invalid or null!", "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        }
+                    } else {
+                        JOptionPane.showMessageDialog(null, "⚠️ No row selected!", "Error", JOptionPane.WARNING_MESSAGE);
+                    }
+                }
+                isPushed = false;
+                return label;
+            }
 
 
-        @Override
-        public boolean stopCellEditing() {
-            isPushed = false;
-            return super.stopCellEditing();
-        }
-    }
+                @Override
+                public boolean stopCellEditing() {
+                    isPushed = false;
+                    return super.stopCellEditing();
+                }
+            }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -733,14 +709,13 @@ class ButtonRenderer extends JButton implements TableCellRenderer {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jexitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jexitActionPerformed
-            jlogin login = new jlogin();
+                jlogin login = new jlogin();
                 login.setVisible(true);
                 this.dispose();
  
     }//GEN-LAST:event_jexitActionPerformed
 
     private void jdashActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jdashActionPerformed
-               // = account;
                jdashboard dashboard = new jdashboard(account);
                dashboard.setVisible(true);
                 this.dispose();
@@ -759,7 +734,7 @@ class ButtonRenderer extends JButton implements TableCellRenderer {
     }//GEN-LAST:event_btncloseActionPerformed
 
     private void jtransActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtransActionPerformed
-       jtransaction transac = new jtransaction();
+       jtransaction transac = new jtransaction(account);
         transac.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jtransActionPerformed
@@ -793,9 +768,7 @@ class ButtonRenderer extends JButton implements TableCellRenderer {
             java.util.logging.Logger.getLogger(jinventory.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
-        //</editor-fold>
-        
-        //</editor-fold>
+       
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> {

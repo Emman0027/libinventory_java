@@ -19,14 +19,10 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.ParseException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import javax.swing.text.MaskFormatter;
 import org.mindrot.jbcrypt.BCrypt;
 
 
@@ -128,7 +124,7 @@ public class jlogin extends javax.swing.JFrame {
 
         lblpass.setText("PASSWORD:");
 
-        lblname.setText("USERNAME:");
+        lblname.setText("STUDENT ID:");
 
         btnSwitch.setText("<html><u>Sign Up</u></html>"); // NOI18N
         btnSwitch.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));

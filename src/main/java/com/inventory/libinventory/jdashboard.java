@@ -6,7 +6,6 @@ package com.inventory.libinventory;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -214,7 +213,7 @@ public class jdashboard extends javax.swing.JFrame {
             // Categorize counts based on Remarks values
             if ("AVAILABLE".equalsIgnoreCase(remark)) {
                 availableBooks = count;
-            } else if ("BORROWED".equalsIgnoreCase(remark)) {
+            } else if ("IN USE".equalsIgnoreCase(remark)) {
                 borrowedBooks = count;
             } else if ("UNAVAILABLE".equalsIgnoreCase(remark)) {
                 unavailableBooks = count;
@@ -444,7 +443,7 @@ public class jdashboard extends javax.swing.JFrame {
 
         jSeparator3.setOrientation(javax.swing.SwingConstants.VERTICAL);
 
-        jPanel5.setBackground(new java.awt.Color(153, 255, 255));
+        jPanel5.setBackground(new java.awt.Color(182, 130, 73));
         jPanel5.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
 
         itotal.setFont(new java.awt.Font("Segoe UI Emoji", 1, 60)); // NOI18N
@@ -457,6 +456,7 @@ public class jdashboard extends javax.swing.JFrame {
         txttotal.setFocusable(false);
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
         jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel4.setText("Total No. of Books");
 
@@ -487,7 +487,7 @@ public class jdashboard extends javax.swing.JFrame {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        jPanel6.setBackground(new java.awt.Color(255, 102, 102));
+        jPanel6.setBackground(new java.awt.Color(248, 224, 178));
         jPanel6.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
         jPanel6.setPreferredSize(new java.awt.Dimension(210, 179));
 
@@ -531,7 +531,7 @@ public class jdashboard extends javax.swing.JFrame {
                 .addGap(69, 69, 69))
         );
 
-        jPanel8.setBackground(new java.awt.Color(102, 255, 51));
+        jPanel8.setBackground(new java.awt.Color(192, 209, 187));
         jPanel8.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
 
         txtunavail.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
@@ -552,14 +552,14 @@ public class jdashboard extends javax.swing.JFrame {
         jPanel8Layout.setHorizontalGroup(
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel8Layout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
+                .addGap(0, 73, Short.MAX_VALUE)
                 .addComponent(iunavail, javax.swing.GroupLayout.PREFERRED_SIZE, 79, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(59, 59, 59))
             .addGroup(jPanel8Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(txtunavail, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel12, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE))
+                    .addComponent(jLabel12, javax.swing.GroupLayout.DEFAULT_SIZE, 199, Short.MAX_VALUE))
                 .addContainerGap())
         );
         jPanel8Layout.setVerticalGroup(
@@ -574,7 +574,7 @@ public class jdashboard extends javax.swing.JFrame {
                 .addGap(70, 70, 70))
         );
 
-        jPanel7.setBackground(new java.awt.Color(255, 255, 0));
+        jPanel7.setBackground(new java.awt.Color(21, 183, 63));
         jPanel7.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
 
         txtborr.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
@@ -583,6 +583,7 @@ public class jdashboard extends javax.swing.JFrame {
         txtborr.setFocusable(false);
 
         jLabel9.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel9.setForeground(new java.awt.Color(255, 255, 255));
         jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel9.setText("Borrowed Books");
 
@@ -704,6 +705,7 @@ public class jdashboard extends javax.swing.JFrame {
                                 .addComponent(jChartContainer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addContainerGap())
                     .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(9, 9, 9)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jaccount)
                             .addComponent(lblclock))
@@ -723,15 +725,15 @@ public class jdashboard extends javax.swing.JFrame {
                             .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addContainerGap()
-                                .addComponent(jaccount)))
+                                .addGap(14, 14, 14)
+                                .addComponent(jLabel2)))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jaccount)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblclock))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(14, 14, 14)
-                        .addComponent(jLabel2)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblclock)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLineChartContainer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jChartContainer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -882,7 +884,7 @@ public class jdashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_btncloseActionPerformed
 
     private void jtransActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtransActionPerformed
-        jtransaction transac = new jtransaction();
+        jtransaction transac = new jtransaction(account);
         transac.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jtransActionPerformed
