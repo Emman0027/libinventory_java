@@ -32,6 +32,7 @@ public class jadditem extends javax.swing.JFrame {
     public String sbtring;
     public String update;
     private jinventory inventoryForm;
+    
     public jadditem() {
         
        initComponents(); // Initialize UI components first!

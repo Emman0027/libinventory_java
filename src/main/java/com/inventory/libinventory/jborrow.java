@@ -26,52 +26,118 @@ public class jborrow extends javax.swing.JFrame {
  private static int mouseX, mouseY; // Store mouse position
     public String sbtring;
     public String update;
-    public String acc;
-    private jinventory inventoryForm;
+    public String acc1;
+    private jtransaction transactionForm;
+    public String stnm;
     /**
      * Creates new form jborrow
      */
-    public jborrow() {
+    public jborrow(String acc, String sn, jtransaction transactionForm) {
+       
         initComponents();
+        this.stnm = sn;
+        this.acc1 = acc;
+        tdstudid.setText(acc);
+        this.transactionForm = transactionForm;
+        
+        populateForm();
         setLocationRelativeTo(null);
+        
+         jPanel2.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
     }
-
+    public jborrow() {
+       
+        initComponents();
+        
+        setLocationRelativeTo(null);
+        
+         jPanel2.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
+        jPanel2.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel2);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
+    }
     
-    public jborrow(String acc, String sbtring, Object parent) {
-       initComponents(); // Initialize UI
-       setLocationRelativeTo(null); // Center form
-       // Check if parent is a valid jinventory instance
-       if (parent instanceof jinventory) {
-           this.inventoryForm = (jinventory) parent; // Store reference properly
-       } else {
-           this.inventoryForm = null; // Handle null case
-       }
-       this.sbtring = sbtring;
-       this.acc = acc;
-       System.out.println(acc);
-   //    setLabelIcon();
-       // Add mouse listener to make jpanel_form draggable
-       jPanel2.addMouseListener(new MouseAdapter() {
-           @Override
-           public void mousePressed(MouseEvent e) {
-               mouseX = e.getX();
-               mouseY = e.getY();
-           }
-       });
+    public void populateForm() {
+    try (Connection conn = jtransaction.DatabaseConnection.connectDB()) {
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Database Connection Failed!");
+            return;
+        }
 
-       jPanel2.addMouseMotionListener(new MouseMotionAdapter() {
-           @Override
-           public void mouseDragged(MouseEvent e) {
-               JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel2);
-               if (frame != null) { // Ensure frame exists
-                   int x = frame.getLocation().x + e.getX() - mouseX;
-                   int y = frame.getLocation().y + e.getY() - mouseY;
-                   frame.setLocation(x, y);
-               }
-           }
-       });
-   }
+        // Get user info from users_acc where user = acc1
+        String userQuery = "SELECT lname, sname, mi, sx, course, user FROM users_acc WHERE user = ?";
+        PreparedStatement userStmt = conn.prepareStatement(userQuery);
+        userStmt.setString(1, acc1);
+        ResultSet userRs = userStmt.executeQuery();
 
+        if (userRs.next()) {
+            String name = userRs.getString("lname") + ", " +
+                          userRs.getString("sname") + " " +
+                          userRs.getString("mi") + ". " +
+                          userRs.getString("sx");
+            String studid = userRs.getString("user");
+            String depart = userRs.getString("course");
+
+            // Pre-fill the form fields
+            tdstudid.setText(studid);
+            tdname.setText(name);
+            tddepart.setText(depart);
+        } else {
+            JOptionPane.showMessageDialog(null, "User not found: " + acc1);
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(null, "Database error while populating form: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
+}
+     public class DatabaseConnection {
+        private static final String URL = "jdbc:mysql://localhost:3306/libinven";
+        private static final String USER = "root";
+        private static final String PASSWORD = "";
+
+        public static Connection connectDB() {
+            Connection conn = null;
+            try {
+                Class.forName("com.mysql.cj.jdbc.Driver"); // Load MySQL Driver
+                conn = DriverManager.getConnection(URL, USER, PASSWORD);
+                System.out.println("Database Connected!");
+            } catch (ClassNotFoundException e) {
+                System.out.println("MySQL JDBC Driver Not Found!");
+            } catch (SQLException e) {
+                System.out.println("Connection Failed!");
+            }
+            return conn;
+        }
+    }
+    
+     public void refreshInventory() {
+        transactionForm.populateTable();  // Call the populateTable method in jinventory to refresh the data
+        transactionForm.populateTable2();
+    }
+    
+
+   
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -86,16 +152,16 @@ public class jborrow extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         jSeparator1 = new javax.swing.JSeparator();
         jLabel1 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        tdname = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        tdstudid = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jDateChooser1 = new com.toedter.calendar.JDateChooser();
+        ddate = new com.toedter.calendar.JDateChooser();
         btnborr = new javax.swing.JButton();
         btncancel = new javax.swing.JButton();
-        jTextField3 = new javax.swing.JTextField();
+        tddepart = new javax.swing.JTextField();
 
         javax.swing.GroupLayout jDialog1Layout = new javax.swing.GroupLayout(jDialog1.getContentPane());
         jDialog1.getContentPane().setLayout(jDialog1Layout);
@@ -123,9 +189,9 @@ public class jborrow extends javax.swing.JFrame {
         jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jLabel3.setText("STUDENT ID:");
 
-        jTextField2.addActionListener(new java.awt.event.ActionListener() {
+        tdstudid.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField2ActionPerformed(evt);
+                tdstudidActionPerformed(evt);
             }
         });
 
@@ -151,12 +217,6 @@ public class jborrow extends javax.swing.JFrame {
             }
         });
 
-        jTextField3.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField3ActionPerformed(evt);
-            }
-        });
-
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
@@ -169,10 +229,10 @@ public class jborrow extends javax.swing.JFrame {
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGap(22, 22, 22)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jDateChooser1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jTextField1)
-                            .addComponent(jTextField2)
-                            .addComponent(jTextField3)
+                            .addComponent(ddate, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(tdname)
+                            .addComponent(tdstudid)
+                            .addComponent(tddepart)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                                 .addGap(14, 14, 14)
                                 .addComponent(btnborr, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -196,23 +256,23 @@ public class jborrow extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(5, 5, 5)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tdname, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tdstudid, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tddepart, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jDateChooser1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(ddate, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnborr, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btncancel, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btncancel, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnborr, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(0, 27, Short.MAX_VALUE))
         );
 
@@ -230,119 +290,108 @@ public class jborrow extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
+    private void tdstudidActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tdstudidActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField2ActionPerformed
+    }//GEN-LAST:event_tdstudidActionPerformed
 
+       private void clearFields() {
+        tdname.setText("");
+        tdstudid.setText("");
+        tddepart.setText("");
+        ddate.setDate(null);  
+    }
+    
+    
     private void btnborrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnborrActionPerformed
-        /*// TODO add your handling code here:
-        try {
-            String serialNumber = sbtring; // ✅ Replace with actual serial number variable
-            String account = acc;          // ✅ Replace with actual account/user variable
-        //    String passwordInput = String.valueOf(jpass.getPassword()).trim();
-
-            System.out.println(account);
-            if (serialNumber == null || serialNumber.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Serial number is required to delete!", "Warning", JOptionPane.WARNING_MESSAGE);
+        
+          try (Connection conn = jtransaction.DatabaseConnection.connectDB()) {
+            if (conn == null) {
+                JOptionPane.showMessageDialog(null, "Database Connection Failed!");
                 return;
             }
+        
 
-            if (account == null || account.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Account value is required to delete!", "Warning", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+        // Get book info from tblbooks based on sn
+        String bookQuery = "SELECT fd, sn, cat, qt, ad, snum FROM tblbooks WHERE sn = ?";
+        PreparedStatement bookStmt = conn.prepareStatement(bookQuery);
+        bookStmt.setString(1, stnm);
+        ResultSet bookRs = bookStmt.executeQuery();
 
-       /*
-
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            String url = "jdbc:mysql://localhost:3306/libinven";
-            String dbUser = "root";
-            String dbPass = "";
-
-            try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
-
-                // Step 1: Check if the user exists
-                String checkUserQuery = "SELECT pass FROM users WHERE user = ?";
-                try (PreparedStatement pstmt = conn.prepareStatement(checkUserQuery)) {
-                    pstmt.setString(1, account);
-                    try (ResultSet rs = pstmt.executeQuery()) {
-                        if (rs.next()) {
-                            String storedPassword = rs.getString("pass");
-
-                            // ✅ Use BCrypt to verify password
-                          if (BCrypt.checkpw(passwordInput, storedPassword)) {
-
-                                // Step 2: Proceed to delete
-                                String deleteQuery = "DELETE FROM tblbooks WHERE sn = ?";
-                                try (PreparedStatement deleteStmt = conn.prepareStatement(deleteQuery)) {
-                                    deleteStmt.setString(1, serialNumber);
-                                    int rowsDeleted = deleteStmt.executeUpdate();
-                                    if (rowsDeleted > 0) {
-                                        JOptionPane.showMessageDialog(null, "Book deleted successfully!");
-
-                                        if (inventoryForm != null) {
-                                            inventoryForm.populateTable();
-                                        } else {
-                                            JOptionPane.showMessageDialog(null, "⚠️ Parent reference is null! Check how `jadditem` is opened.", "Error", JOptionPane.ERROR_MESSAGE);
-                                        }
-
-                                        this.dispose(); // Close form
-                                    } else {
-                                        JOptionPane.showMessageDialog(null, "No book found with that Serial Number.", "Error", JOptionPane.ERROR_MESSAGE);
-                                    }
-                                }
-
-                            } else {
-                                JOptionPane.showMessageDialog(null, "Incorrect password!", "Error", JOptionPane.ERROR_MESSAGE);
-                            }
-
-                        } else {
-                            JOptionPane.showMessageDialog(null, "User not found!", "Error", JOptionPane.ERROR_MESSAGE);
-                        }
-                    }
-                }
-            }
-
-        } catch (ClassNotFoundException | SQLException e) {
-            JOptionPane.showMessageDialog(null, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        } catch (HeadlessException e) {
-            JOptionPane.showMessageDialog(null, "Unexpected error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        if (!bookRs.next()) {
+            JOptionPane.showMessageDialog(null, "Book not found with SN: " + stnm);
+            return;
         }
-             */               
+
+        String fd = bookRs.getString("fd");
+        String cat = bookRs.getString("cat");
+        int qt = bookRs.getInt("qt");
+        java.sql.Date ad = bookRs.getDate("ad");
+        String snum = bookRs.getString("snum");
+
+        // Now get user info from users_acc where user = acc
+        String userQuery = "SELECT lname, sname, mi, sx, course, user FROM users_acc WHERE user = ?";
+        PreparedStatement userStmt = conn.prepareStatement(userQuery);
+        userStmt.setString(1, acc1);  // <== Use 'acc' as the login-based identifier
+        ResultSet userRs = userStmt.executeQuery();
+
+        if (!userRs.next()) {
+            JOptionPane.showMessageDialog(null, "User account not found: " + acc1);
+            return;
+        }
+
+        String name = userRs.getString("lname") + ", " + userRs.getString("sname") + " " + userRs.getString("mi") + ". " + userRs.getString("sx");
+        String studid = userRs.getString("user");
+        String depart = userRs.getString("course");
+
+        // Insert into tblborrow
+        String insertQuery = "INSERT INTO tblborrow (fd, sn, cat, qt, ad, snum, name, depart, bor_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        PreparedStatement insertStmt = conn.prepareStatement(insertQuery);
+
+        insertStmt.setString(1, fd);
+        insertStmt.setString(2, stnm);
+        insertStmt.setString(3, cat);
+        insertStmt.setInt(4, qt);
+        insertStmt.setDate(5, ad);
+        insertStmt.setString(6, snum);
+        insertStmt.setString(7, name);
+        
+        insertStmt.setString(8, depart);
+        insertStmt.setDate(9, new java.sql.Date(System.currentTimeMillis())); // current date as bor_date
+        insertStmt.setDate(10, new java.sql.Date(ddate.getDate().getTime())); // due_date from date picker
+
+        int rowsInserted = insertStmt.executeUpdate();
+        if (rowsInserted > 0) {
+            // ✅ Update rm to IN USE
+            String updateQuery = "UPDATE tblbooks SET rm = ? WHERE sn = ?";
+            PreparedStatement updateStmt = conn.prepareStatement(updateQuery);
+            updateStmt.setString(1, "IN USE");
+            updateStmt.setString(2, stnm);
+            updateStmt.executeUpdate();
+
+            JOptionPane.showMessageDialog(null, "Book borrowed successfully!");
+            clearFields();
+            refreshInventory();
+        } else {
+            JOptionPane.showMessageDialog(null, "Failed to borrow book!", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+        
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(null, "Database error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    } catch (NullPointerException npe) {
+        JOptionPane.showMessageDialog(null, "Please make sure all fields and dates are properly filled.", "Error", JOptionPane.ERROR_MESSAGE);
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(null, "Unexpected error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
     }//GEN-LAST:event_btnborrActionPerformed
 
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField3ActionPerformed
-
     private void btncancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncancelActionPerformed
-       this.dispose();
+        this.dispose();
     }//GEN-LAST:event_btncancelActionPerformed
 
-      public void refreshInventory() {
-        inventoryForm.populateTable();  // Call the populateTable method in jinventory to refresh the data
-    }
- 
    
-     public class DatabaseConnection {
-        private static final String URL = "jdbc:mysql://localhost:3306/libinven";
-        private static final String USER = "root";
-        private static final String PASSWORD = "";
-
-        public static Connection connectDB() {
-            Connection conn = null;
-            try {
-                Class.forName("com.mysql.cj.jdbc.Driver"); // Load MySQL Driver
-                conn = DriverManager.getConnection(URL, USER, PASSWORD);
-                System.out.println("Database Connected!");
-            } catch (ClassNotFoundException e) {
-                System.out.println("MySQL JDBC Driver Not Found!");
-            } catch (SQLException e) {
-                System.out.println("Connection Failed!");
-            }
-            return conn;
-        }
-    }
+    
+  
     /**
      * @param args the command line arguments
      */
@@ -370,19 +419,16 @@ public class jborrow extends javax.swing.JFrame {
         }
         //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new jborrow().setVisible(true);
-            }
+         java.awt.EventQueue.invokeLater(() -> {
+            new jborrow().setVisible(true);
         });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnborr;
     private javax.swing.JButton btncancel;
+    private com.toedter.calendar.JDateChooser ddate;
     private javax.swing.JColorChooser jColorChooser1;
-    private com.toedter.calendar.JDateChooser jDateChooser1;
     private javax.swing.JDialog jDialog1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -391,8 +437,8 @@ public class jborrow extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JSeparator jSeparator1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
+    private javax.swing.JTextField tddepart;
+    private javax.swing.JTextField tdname;
+    private javax.swing.JTextField tdstudid;
     // End of variables declaration//GEN-END:variables
 }

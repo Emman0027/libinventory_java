@@ -104,6 +104,7 @@ public class jregister extends javax.swing.JFrame {
         txtFName = new javax.swing.JTextField();
         txtSuffix = new javax.swing.JTextField();
         txtMI = new javax.swing.JFormattedTextField();
+        jSeparator1 = new javax.swing.JSeparator();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("LibInven");
@@ -204,57 +205,60 @@ public class jregister extends javax.swing.JFrame {
         jpanel_form.setLayout(jpanel_formLayout);
         jpanel_formLayout.setHorizontalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jpanel_formLayout.createSequentialGroup()
-                .addContainerGap(32, Short.MAX_VALUE)
+            .addComponent(jSeparator1)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                .addContainerGap(46, Short.MAX_VALUE)
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
                         .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
                         .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jpanel_formLayout.createSequentialGroup()
-                                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(lblname2)
-                                    .addComponent(lblname5)
-                                    .addComponent(lblpass)
-                                    .addComponent(lblname)
-                                    .addComponent(lblname3))
-                                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(jpanel_formLayout.createSequentialGroup()
-                                        .addGap(138, 138, 138)
-                                        .addComponent(lblname4)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(txtSuffix, javax.swing.GroupLayout.PREFERRED_SIZE, 74, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(jpanel_formLayout.createSequentialGroup()
-                                        .addGap(21, 21, 21)
-                                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(txtuser, javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(cbcourse, 0, 274, Short.MAX_VALUE)))
-                                    .addGroup(jpanel_formLayout.createSequentialGroup()
-                                        .addGap(18, 18, 18)
-                                        .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                            .addGroup(jpanel_formLayout.createSequentialGroup()
-                                .addGap(4, 4, 4)
-                                .addComponent(lblname1)
-                                .addGap(18, 18, 18)
-                                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(txtMI, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(txtFName, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addGap(37, 37, 37))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
                         .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(193, 193, 193))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
                         .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(149, 149, 149))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(jpanel_formLayout.createSequentialGroup()
-                            .addComponent(txtLName, javax.swing.GroupLayout.PREFERRED_SIZE, 276, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addContainerGap())
-                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
-                            .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(111, 111, 111)))))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                        .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(111, 111, 111))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                        .addComponent(lblname2)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(cbcourse, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(34, 34, 34))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                        .addComponent(lblname5)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtLName, javax.swing.GroupLayout.PREFERRED_SIZE, 276, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(28, 28, 28))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(lblname3)
+                            .addComponent(lblname1))
+                        .addGap(18, 18, 18)
+                        .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addGroup(jpanel_formLayout.createSequentialGroup()
+                                .addComponent(txtMI, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblname4)
+                                .addGap(18, 18, 18)
+                                .addComponent(txtSuffix, javax.swing.GroupLayout.PREFERRED_SIZE, 74, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(txtFName, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(30, 30, 30))))
+            .addGroup(jpanel_formLayout.createSequentialGroup()
+                .addGap(90, 90, 90)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jpanel_formLayout.createSequentialGroup()
+                        .addComponent(lblpass)
+                        .addGap(21, 21, 21))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jpanel_formLayout.createSequentialGroup()
+                        .addComponent(lblname)
+                        .addGap(18, 18, 18)))
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         jpanel_formLayout.setVerticalGroup(
             jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -264,7 +268,7 @@ public class jregister extends javax.swing.JFrame {
                     .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jtitle, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(3, 3, 3)
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtLName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblname5))
@@ -282,15 +286,17 @@ public class jregister extends javax.swing.JFrame {
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cbcourse, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblname2))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblname))
                 .addGap(18, 18, 18)
                 .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblpass))
-                .addGap(18, 32, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 19, Short.MAX_VALUE)
                 .addComponent(btnaccept, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnSwitch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -401,7 +407,7 @@ public class jregister extends javax.swing.JFrame {
 
             try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
                 // Check if username already exists
-                String checkUserQuery = "SELECT * FROM users WHERE user = ?";
+                String checkUserQuery = "SELECT * FROM users WHERE BINARY user = ?";
                 try (PreparedStatement checkStmt = conn.prepareStatement(checkUserQuery)) {
                     checkStmt.setString(1, user);
                     try (ResultSet rs = checkStmt.executeQuery()) {
@@ -548,6 +554,7 @@ public class jregister extends javax.swing.JFrame {
     public javax.swing.JButton btnclose;
     public javax.swing.JButton btnhide;
     public javax.swing.JComboBox<String> cbcourse;
+    public javax.swing.JSeparator jSeparator1;
     public javax.swing.JPanel jpanel_form;
     public javax.swing.JLabel jpic;
     public javax.swing.JLabel jtitle;

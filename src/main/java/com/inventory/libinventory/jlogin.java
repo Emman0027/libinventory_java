@@ -98,13 +98,13 @@ public class jlogin extends javax.swing.JFrame {
 
         jpic.setBackground(new java.awt.Color(102, 204, 0));
         jpic.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jpic.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jpic.setBorder(javax.swing.BorderFactory.createLineBorder(null));
 
         jpanel_form.setBackground(new java.awt.Color(255, 255, 255));
-        jpanel_form.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jpanel_form.setBorder(javax.swing.BorderFactory.createLineBorder(null));
 
         btnaccept.setText("ENTER");
-        btnaccept.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnaccept.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnaccept.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnacceptActionPerformed(evt);
@@ -140,7 +140,7 @@ public class jlogin extends javax.swing.JFrame {
         jtitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jtitle.setText("LOG IN");
 
-        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnclose.setFocusable(false);
         btnclose.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnclose.addActionListener(new java.awt.event.ActionListener() {
@@ -150,7 +150,7 @@ public class jlogin extends javax.swing.JFrame {
         });
 
         btnhide.setToolTipText("");
-        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnhide.setFocusable(false);
         btnhide.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnhide.addActionListener(new java.awt.event.ActionListener() {
@@ -174,7 +174,7 @@ public class jlogin extends javax.swing.JFrame {
                         .addGap(75, 75, 75)
                         .addGroup(jpanel_formLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtuser, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblname, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblname)
                             .addComponent(lblpass, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(txtpass, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jpanel_formLayout.createSequentialGroup()
@@ -279,7 +279,7 @@ public class jlogin extends javax.swing.JFrame {
             String dbPass = "";
             
             try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
-                String query = "SELECT pass FROM users WHERE user = ?";
+                String query = "SELECT pass FROM users WHERE BINARY user = ?";
                 try (PreparedStatement pstmt = conn.prepareStatement(query)) {
                     pstmt.setString(1, user);
                     try (ResultSet rs = pstmt.executeQuery()) {
@@ -316,7 +316,7 @@ public class jlogin extends javax.swing.JFrame {
         
         try (Connection conn = DriverManager.getConnection(url, dbUser, dbPass)) {
             // Check if username already exists
-            String checkUserQuery = "SELECT * FROM users WHERE user = ?";
+            String checkUserQuery = "SELECT * FROM users WHERE BINARY user = ?";
             try (PreparedStatement checkStmt = conn.prepareStatement(checkUserQuery)) {
                 checkStmt.setString(1, user);
                 try (ResultSet rs = checkStmt.executeQuery()) {

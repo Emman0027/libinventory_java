@@ -404,13 +404,12 @@ public class jdashboard extends javax.swing.JFrame {
         setTitle("LibInven");
         setBackground(new java.awt.Color(51, 204, 0));
         setUndecorated(true);
-        setResizable(false);
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(null));
 
         jPanel3.setBackground(new java.awt.Color(0, 102, 0));
-        jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(null));
 
         javax.swing.GroupLayout jChartContainerLayout = new javax.swing.GroupLayout(jChartContainer);
         jChartContainer.setLayout(jChartContainerLayout);
@@ -444,7 +443,6 @@ public class jdashboard extends javax.swing.JFrame {
         jSeparator3.setOrientation(javax.swing.SwingConstants.VERTICAL);
 
         jPanel5.setBackground(new java.awt.Color(182, 130, 73));
-        jPanel5.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
 
         itotal.setFont(new java.awt.Font("Segoe UI Emoji", 1, 60)); // NOI18N
         itotal.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -488,7 +486,6 @@ public class jdashboard extends javax.swing.JFrame {
         );
 
         jPanel6.setBackground(new java.awt.Color(248, 224, 178));
-        jPanel6.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
         jPanel6.setPreferredSize(new java.awt.Dimension(210, 179));
 
         iavail.setFont(new java.awt.Font("Segoe UI Emoji", 1, 60)); // NOI18N
@@ -532,7 +529,6 @@ public class jdashboard extends javax.swing.JFrame {
         );
 
         jPanel8.setBackground(new java.awt.Color(192, 209, 187));
-        jPanel8.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
 
         txtunavail.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         txtunavail.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -575,7 +571,6 @@ public class jdashboard extends javax.swing.JFrame {
         );
 
         jPanel7.setBackground(new java.awt.Color(21, 183, 63));
-        jPanel7.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
 
         txtborr.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         txtborr.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -655,7 +650,7 @@ public class jdashboard extends javax.swing.JFrame {
         );
 
         btnhide.setToolTipText("");
-        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnhide.setFocusable(false);
         btnhide.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnhide.addActionListener(new java.awt.event.ActionListener() {
@@ -664,7 +659,7 @@ public class jdashboard extends javax.swing.JFrame {
             }
         });
 
-        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnclose.setFocusable(false);
         btnclose.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnclose.addActionListener(new java.awt.event.ActionListener() {
@@ -707,8 +702,8 @@ public class jdashboard extends javax.swing.JFrame {
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGap(9, 9, 9)
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jaccount)
-                            .addComponent(lblclock))
+                            .addComponent(lblclock)
+                            .addComponent(jaccount))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jLabel2)
                         .addGap(291, 291, 291)
@@ -743,7 +738,7 @@ public class jdashboard extends javax.swing.JFrame {
         );
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(null));
 
         jlogo.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
         jlogo.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
@@ -754,13 +749,13 @@ public class jdashboard extends javax.swing.JFrame {
         });
 
         jdash.setText("DASHBOARD");
-        jdash.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jdash.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jdash.setEnabled(false);
         jdash.setFocusable(false);
         jdash.setSelected(true);
 
         jinven.setText("INVENTORY");
-        jinven.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jinven.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jinven.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jinvenActionPerformed(evt);
@@ -768,7 +763,7 @@ public class jdashboard extends javax.swing.JFrame {
         });
 
         jtrans.setText("TRANSACTION");
-        jtrans.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jtrans.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jtrans.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jtransActionPerformed(evt);
@@ -776,7 +771,7 @@ public class jdashboard extends javax.swing.JFrame {
         });
 
         jexit.setText("EXIT");
-        jexit.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jexit.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jexit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jexitActionPerformed(evt);
@@ -794,7 +789,7 @@ public class jdashboard extends javax.swing.JFrame {
                         .addComponent(jlogo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addContainerGap())
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                        .addGap(0, 4, Short.MAX_VALUE)
+                        .addGap(0, 12, Short.MAX_VALUE)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(jdash, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(jinven, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)

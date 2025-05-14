@@ -33,6 +33,69 @@ public class jinventory extends javax.swing.JFrame {
     /**
      * Creates new form jdashboard
      */
+    
+    
+     public jinventory(String account) {
+        this.account = account;
+        initComponents();
+        setLocationRelativeTo(null);
+        setLocationRelativeTo(null);
+        setLabelIcon();
+        populateTable(); // Populate initial table data
+        setButtonDesign();
+         updateClock();
+        jaccount.setText("User: " + account);
+        // Add Listener to Update Pie Chart When Table Changes
+
+         URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
+        if (imageUrl != null) {
+            ImageIcon img = new ImageIcon(imageUrl);
+            setIconImage(img.getImage());
+        } else {
+            System.out.println("Image not found! Check the path.");
+        }
+        
+        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
+        @Override
+        public void insertUpdate(DocumentEvent e) {
+            filterTable();
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent e) {
+            filterTable();
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent e) {
+            filterTable();
+        }
+        });
+        
+        // Add mouse listener to make jpanel_form draggable
+        jPanel3.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+        });
+
+        jPanel3.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                // Get the parent JFrame
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel3);
+                if (frame != null) { // Ensure frame exists
+                    int x = frame.getLocation().x + e.getX() - mouseX;
+                    int y = frame.getLocation().y + e.getY() - mouseY;
+                    frame.setLocation(x, y);
+                }
+            }
+        });
+    }
+    
+    
     public jinventory(){
         this.account = "Guest";
         initComponents();
@@ -93,64 +156,7 @@ public class jinventory extends javax.swing.JFrame {
             }
         });
     }
-    public jinventory(String account) {
-        this.account = account;
-        initComponents();
-        setLocationRelativeTo(null);
-        setLabelIcon();
-        populateTable(); // Populate initial table data
-        setButtonDesign();
-         updateClock();
-        jaccount.setText("User: " + account);
-        // Add Listener to Update Pie Chart When Table Changes
-
-         URL imageUrl = getClass().getClassLoader().getResource("plmun_logo.png");
-        if (imageUrl != null) {
-            ImageIcon img = new ImageIcon(imageUrl);
-            setIconImage(img.getImage());
-        } else {
-            System.out.println("Image not found! Check the path.");
-        }
-        
-        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-        @Override
-        public void insertUpdate(DocumentEvent e) {
-            filterTable();
-        }
-
-        @Override
-        public void removeUpdate(DocumentEvent e) {
-            filterTable();
-        }
-
-        @Override
-        public void changedUpdate(DocumentEvent e) {
-            filterTable();
-        }
-        });
-        
-        // Add mouse listener to make jpanel_form draggable
-        jPanel3.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed(MouseEvent e) {
-                mouseX = e.getX();
-                mouseY = e.getY();
-            }
-        });
-
-        jPanel3.addMouseMotionListener(new MouseMotionAdapter() {
-            @Override
-            public void mouseDragged(MouseEvent e) {
-                // Get the parent JFrame
-                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(jPanel3);
-                if (frame != null) { // Ensure frame exists
-                    int x = frame.getLocation().x + e.getX() - mouseX;
-                    int y = frame.getLocation().y + e.getY() - mouseY;
-                    frame.setLocation(x, y);
-                }
-            }
-        });
-    }
+   
     
     
     private void updateClock() {
@@ -427,22 +433,27 @@ public class jinventory extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("LibInven");
         setBackground(new java.awt.Color(51, 204, 0));
+        setBounds(new java.awt.Rectangle(0, 0, 0, 0));
+        setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        setName("inventory"); // NOI18N
         setUndecorated(true);
-        setPreferredSize(new java.awt.Dimension(1132, 659));
+        setPreferredSize(new java.awt.Dimension(1149, 665));
         setResizable(false);
+        setSize(new java.awt.Dimension(0, 0));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        jPanel2.setPreferredSize(new java.awt.Dimension(1132, 659));
+        jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(null));
+        jPanel2.setPreferredSize(new java.awt.Dimension(1149, 665));
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(null));
+        jPanel1.setPreferredSize(new java.awt.Dimension(211, 597));
 
         jlogo.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
         jlogo.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
 
         jdash.setText("DASHBOARD");
-        jdash.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jdash.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jdash.setFocusPainted(false);
         jdash.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -451,13 +462,13 @@ public class jinventory extends javax.swing.JFrame {
         });
 
         jinven.setText("INVENTORY");
-        jinven.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jinven.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jinven.setEnabled(false);
         jinven.setFocusable(false);
         jinven.setSelected(true);
 
         jtrans.setText("TRANSACTION");
-        jtrans.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jtrans.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jtrans.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jtransActionPerformed(evt);
@@ -465,7 +476,7 @@ public class jinventory extends javax.swing.JFrame {
         });
 
         jexit.setText("EXIT");
-        jexit.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jexit.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jexit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jexitActionPerformed(evt);
@@ -477,7 +488,7 @@ public class jinventory extends javax.swing.JFrame {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(12, 12, 12)
+                .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jdash, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jinven, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -506,8 +517,8 @@ public class jinventory extends javax.swing.JFrame {
         );
 
         jPanel3.setBackground(new java.awt.Color(0, 102, 0));
-        jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        jPanel3.setPreferredSize(new java.awt.Dimension(909, 645));
+        jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(null));
+        jPanel3.setPreferredSize(new java.awt.Dimension(918, 651));
 
         jaccount.setFont(new java.awt.Font("Courier New", 1, 18)); // NOI18N
         jaccount.setForeground(new java.awt.Color(255, 255, 255));
@@ -526,7 +537,7 @@ public class jinventory extends javax.swing.JFrame {
         jLabel2.setText("I N V E N T O R Y");
 
         btnhide.setToolTipText("");
-        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnhide.setFocusable(false);
         btnhide.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnhide.addActionListener(new java.awt.event.ActionListener() {
@@ -535,7 +546,7 @@ public class jinventory extends javax.swing.JFrame {
             }
         });
 
-        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnclose.setFocusable(false);
         btnclose.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnclose.addActionListener(new java.awt.event.ActionListener() {
@@ -545,9 +556,9 @@ public class jinventory extends javax.swing.JFrame {
         });
 
         jPanel4.setBackground(new java.awt.Color(0, 92, 38));
-        jPanel4.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
 
         jScrollPane1.setBackground(new java.awt.Color(255, 102, 102));
+        jScrollPane1.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jScrollPane1.setPreferredSize(new java.awt.Dimension(452, 420));
 
         tbldata.setFont(new java.awt.Font("Courier New", 0, 12)); // NOI18N
@@ -601,50 +612,49 @@ public class jinventory extends javax.swing.JFrame {
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
-                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 838, Short.MAX_VALUE)
                     .addGroup(jPanel4Layout.createSequentialGroup()
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 337, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnadd, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 829, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(26, Short.MAX_VALUE))
+                        .addGap(298, 298, 298)
+                        .addComponent(btnadd, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(15, Short.MAX_VALUE))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
-                .addContainerGap(39, Short.MAX_VALUE)
+                .addContainerGap(43, Short.MAX_VALUE)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnadd))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 439, Short.MAX_VALUE)
                 .addGap(30, 30, 30))
         );
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                .addGap(6, 6, 6)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(lblclock)
-                        .addGap(0, 0, Short.MAX_VALUE))
+                        .addContainerGap(19, Short.MAX_VALUE)
+                        .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(jaccount)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jLabel2)
-                                .addGap(297, 297, 297)
-                                .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 0, 0)
-                        .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addGap(15, 15, 15)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblclock)
+                            .addComponent(jaccount))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 289, Short.MAX_VALUE)
+                        .addComponent(jLabel2)
+                        .addGap(297, 297, 297)
+                        .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(0, 0, 0)
+                .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -653,17 +663,15 @@ public class jinventory extends javax.swing.JFrame {
                     .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(14, 14, 14)
+                        .addComponent(jLabel2))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                         .addContainerGap()
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addGap(14, 14, 14)
-                                .addComponent(jLabel2))
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(jaccount)
-                                .addGap(6, 6, 6)
-                                .addComponent(lblclock)))))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jaccount)
+                        .addGap(6, 6, 6)
+                        .addComponent(lblclock)))
+                .addGap(14, 14, 14)
+                .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -675,16 +683,16 @@ public class jinventory extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, 907, Short.MAX_VALUE)
-                .addContainerGap())
+                .addComponent(jPanel3, 913, 913, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(11, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 651, Short.MAX_VALUE)
+                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
 
@@ -692,9 +700,7 @@ public class jinventory extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

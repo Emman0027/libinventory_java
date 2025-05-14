@@ -8,7 +8,6 @@
       <Color blue="0" green="cc" red="33" type="rgb"/>
     </Property>
     <Property name="undecorated" type="boolean" value="true"/>
-    <Property name="resizable" type="boolean" value="false"/>
   </Properties>
   <AccessibilityProperties>
     <Property name="AccessibleContext.accessibleName" type="java.lang.String" value="dashboard"/>
@@ -115,8 +114,8 @@
                           <Group type="102" alignment="0" attributes="0">
                               <EmptySpace min="-2" pref="9" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" attributes="0">
-                                  <Component id="jaccount" alignment="0" min="-2" max="-2" attributes="0"/>
-                                  <Component id="lblclock" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="lblclock" min="-2" max="-2" attributes="0"/>
+                                  <Component id="jaccount" min="-2" max="-2" attributes="0"/>
                               </Group>
                               <EmptySpace max="32767" attributes="0"/>
                               <Component id="jLabel2" min="-2" max="-2" attributes="0"/>
@@ -666,7 +665,7 @@
                               <EmptySpace max="-2" attributes="0"/>
                           </Group>
                           <Group type="102" alignment="1" attributes="0">
-                              <EmptySpace min="0" pref="4" max="32767" attributes="0"/>
+                              <EmptySpace min="0" pref="12" max="32767" attributes="0"/>
                               <Group type="103" groupAlignment="0" max="-2" attributes="0">
                                   <Component id="jdash" max="32767" attributes="0"/>
                                   <Component id="jinven" max="32767" attributes="0"/>

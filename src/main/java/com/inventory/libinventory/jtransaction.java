@@ -17,6 +17,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 /**
  *
@@ -179,96 +180,82 @@ public class jtransaction extends javax.swing.JFrame {
     }
     
     // AVAILALE TABLE
-    private void populateTable() {
-            DefaultTableModel model = new DefaultTableModel();
-            model.setDataVector(new Object[][] {}, new Object[] {
-                "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
-                "QUANTITY", "REMARKS", "STUDENT NUMBER", "BORROW"
-            });
+    public final void populateTable() {
+        DefaultTableModel model = new DefaultTableModel();
+        model.setDataVector(new Object[][] {}, new Object[] {
+            "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
+            "QUANTITY", "STUDENT NUMBER", "BORROW"
+        });
 
-            try (Connection conn = jtransaction.DatabaseConnection.connectDB()) {
-                if (conn == null) {
-                    JOptionPane.showMessageDialog(null, "Database Connection Failed!");
-                    return;
-                }
+        try (Connection conn = jtransaction.DatabaseConnection.connectDB()) {
+            String query = "SELECT sn, fd, cat, ad, qt, snum FROM tblbooks WHERE rm = 'AVAILABLE'";
+            PreparedStatement stmt = conn.prepareStatement(query);
+            ResultSet rs = stmt.executeQuery();
 
-                // Query to fetch data from tblbooks
-                String query = "SELECT sn, fd, cat, ad, qt, rm, snum FROM tblbooks WHERE rm = 'AVAILABLE'";
-                PreparedStatement stmt = conn.prepareStatement(query);
-                ResultSet rs = stmt.executeQuery();
-
-                
-                //ADDING A BUTTON IN THE TABLE
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getString("sn"), rs.getString("fd"), rs.getString("cat"), rs.getString("ad"),
-                        rs.getInt("qt"), rs.getString("rm"), rs.getString("snum"), "Borrow"
-                    });
-                }
-            } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Error fetching data from database!");
+            while (rs.next()) {
+                model.addRow(new Object[] {
+                    rs.getString("sn"), rs.getString("fd"), rs.getString("cat"), rs.getString("ad"),
+                    rs.getInt("qt"), rs.getString("snum"), "Borrow"
+                });
             }
-
-            tAvailable.setModel(model);
-
-            // Enable sorting
-            tAvailable.setAutoCreateRowSorter(true); 
-            rowSorter = new TableRowSorter<>(model);
-            tAvailable.setRowSorter(rowSorter); // Attach row sorter to JTable
-
-            tAvailable.getColumn("BORROW").setCellRenderer(new ButtonRenderer());
-            tAvailable.getColumn("BORROW").setCellEditor(new ButtonEditor(new JCheckBox(), "Borrow"));
-
-        }
-    
-    // BORROW TABLE
-    private void populateTable2() {
-            DefaultTableModel model = new DefaultTableModel();
-            model.setDataVector(new Object[][] {}, new Object[] {
-                "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
-                "QUANTITY", "REMARKS", "STUDENT NUMBER", "BORROW"
-            });
-
-            try (Connection conn = jtransaction.DatabaseConnection.connectDB()) {
-                if (conn == null) {
-                    JOptionPane.showMessageDialog(null, "Database Connection Failed!");
-                    return;
-                }
-
-                // Query to fetch data from tblbooks
-                String query = "SELECT sn, fd, cat, ad, qt, rm, snum FROM tblbooks WHERE rm = 'IN USE'";
-                PreparedStatement stmt = conn.prepareStatement(query);
-                ResultSet rs = stmt.executeQuery();
-
-                
-                //ADDING A BUTTON IN THE TABLE
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getString("sn"), rs.getString("fd"), rs.getString("cat"), rs.getString("ad"),
-                        rs.getInt("qt"), rs.getString("rm"), rs.getString("snum"), "Return"
-                    });
-                }
-            } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Error fetching data from database!");
-            }
-
-            tBorrowed.setModel(model);
-
-            // Enable sorting
-            tBorrowed.setAutoCreateRowSorter(true); 
-            rowSorter = new TableRowSorter<>(model);
-            tBorrowed.setRowSorter(rowSorter); // Attach row sorter to JTable
-
-            tBorrowed.getColumn("BORROW").setCellRenderer(new ButtonRenderer());
-            tBorrowed.getColumn("BORROW").setCellEditor(new ButtonEditor(new JCheckBox(), "Return"));
-
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Error fetching data from database!");
         }
 
+        tAvailable.setModel(model);
+        tAvailable.setAutoCreateRowSorter(true);
+        rowSorter = new TableRowSorter<>(model);
+        tAvailable.setRowSorter(rowSorter);
+        tAvailable.getColumn("BORROW").setCellRenderer(new ButtonRenderer());
+        tAvailable.getColumn("BORROW").setCellEditor(new ButtonEditor(new JCheckBox(), "Borrow", tAvailable, this));
+    }
 
-    // RECORDS TABLE
+    // BORROWED TABLE
+    public void populateTable2() {
+    DefaultTableModel model = new DefaultTableModel();
+    model.setDataVector(new Object[][] {}, new Object[] {
+        "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
+        "QUANTITY", "STUDENT NUMBER", "STUDENT NAME", "DEPARTMENT", 
+        "BORROWED DATE", "DUE DATE", "RETURN"
+    });
+
+    try (Connection conn = jtransaction.DatabaseConnection.connectDB()) {
+        String query = "SELECT sn, fd, cat, ad, qt, snum, name, depart, bor_date, due_date FROM tblborrow";
+        PreparedStatement stmt = conn.prepareStatement(query);
+        ResultSet rs = stmt.executeQuery();
+
+        while (rs.next()) {
+            model.addRow(new Object[] {
+                rs.getString("sn"), rs.getString("fd"), rs.getString("cat"), rs.getString("ad"),
+                rs.getInt("qt"), rs.getString("snum"), rs.getString("name"), rs.getString("depart"),
+                rs.getString("bor_date"), rs.getString("due_date"), "Return"
+            });
+        }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, "Error fetching data from database!\n" + e.getMessage());
+    }
+
+    tBorrowed.setModel(model);
+    tBorrowed.setAutoCreateRowSorter(true);
+    rowSorter = new TableRowSorter<>(model);
+    tBorrowed.setRowSorter(rowSorter);
+
+    // Fix: Use "RETURN" instead of "BORROW"
+    tBorrowed.getColumn("RETURN").setCellRenderer(new ButtonRenderer());
+    tBorrowed.getColumn("RETURN").setCellEditor(new ButtonEditor(new JCheckBox(), "Return", tBorrowed, this));
+}
+
+
+
+
+   // RECORDS TABLE
     private void populateTable3() {
-        DefaultTableModel model = (DefaultTableModel) tLogRecords.getModel();
-        model.setRowCount(0); // Clear existing data
+        DefaultTableModel model = new DefaultTableModel();
+        model.setDataVector(new Object[][] {}, new Object[] {
+            "SERIAL NUMBER", "FULL DESCRIPTION", "CATEGORIES", "ACQUISITION DATE", 
+            "QUANTITY", "STUDENT NUMBER", "STUDENT NAME", "DEPARTMENT", 
+            "BORROWED DATE", "DUE DATE", "RETURNED DATE", "RECORDED BY"
+        });
 
         try (Connection conn = DatabaseConnection.connectDB()) {
             if (conn == null) {
@@ -276,46 +263,40 @@ public class jtransaction extends javax.swing.JFrame {
                 return;
             }
 
-            // Query to fetch data from tblbooks
-            String query = "SELECT sn, fd, cat, ad, qt, rm, snum FROM tblbooks"; 
+            String query = "SELECT sn, fd, cat, ad, qt, snum, name, depart, bor_date, due_date, ret_date, recordedby FROM tblrecords"; 
             PreparedStatement stmt = conn.prepareStatement(query);
             ResultSet rs = stmt.executeQuery();
 
-            System.out.println("Fetching Data...");
-
             while (rs.next()) {
-                String sn = rs.getString("sn");
-                String fd = rs.getString("fd");
-                String cat = rs.getString("cat");
-                String ad = rs.getString("ad");
-                int qt = rs.getInt("qt");
-                String rm = rs.getString("rm");
-                String snum = rs.getString("snum");
-
-                System.out.println("Data: " + sn + ", " + fd + ", " + cat + ", " + ad + ", " + qt + ", " + rm + ", " + snum);
-
-                // Add row with placeholder for buttons
-                model.addRow(new Object[]{sn, fd, cat, ad, qt, rm, snum});
+                model.addRow(new Object[] {
+                    rs.getString("sn"), rs.getString("fd"), rs.getString("cat"), rs.getString("ad"),
+                    rs.getInt("qt"), rs.getString("snum"), rs.getString("name"), rs.getString("depart"),
+                    rs.getString("bor_date"), rs.getString("due_date"), rs.getString("ret_date"), rs.getString("recordedby")
+                });
             }
 
-            tLogRecords.setAutoCreateRowSorter(true);
-
-
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Error fetching data from database!");
+            JOptionPane.showMessageDialog(null, "Error fetching data from database!\n" + e.getMessage());
         }
+
+        tLogRecords.setModel(model);
+        tLogRecords.setAutoCreateRowSorter(true);
+        TableRowSorter<TableModel> rowSorter2 = new TableRowSorter<>(model);
+        tLogRecords.setRowSorter(rowSorter2);
     }
 
 
 
 
-    class ButtonRenderer extends JButton implements TableCellRenderer {
+
+   class ButtonRenderer extends JButton implements TableCellRenderer {
         public ButtonRenderer() {
             setOpaque(true);
         }
 
         @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                boolean isSelected, boolean hasFocus, int row, int column) {
             setText((value == null) ? "" : value.toString());
             return this;
         }
@@ -326,17 +307,23 @@ public class jtransaction extends javax.swing.JFrame {
         private String label;
         private boolean isPushed;
         private final String actionType;
+        private final JTable table;
+        private final jtransaction parent;
 
-        public ButtonEditor(JCheckBox checkBox, String actionType) {
+        public ButtonEditor(JCheckBox checkBox, String actionType, JTable table, jtransaction parent) {
             super(checkBox);
             this.actionType = actionType;
-            button = new JButton(actionType);
+            this.table = table;
+            this.parent = parent;
+
+            button = new JButton();
             button.setOpaque(true);
             button.addActionListener(e -> fireEditingStopped());
         }
 
         @Override
-        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+        public Component getTableCellEditorComponent(JTable table, Object value,
+                boolean isSelected, int row, int column) {
             label = (value == null) ? "" : value.toString();
             button.setText(label);
             isPushed = true;
@@ -346,11 +333,63 @@ public class jtransaction extends javax.swing.JFrame {
         @Override
         public Object getCellEditorValue() {
             if (isPushed) {
-                if (actionType.equals("Borrow")) {
-                    System.out.println("Borrow button clicked");
+                int selectedRow = table.getSelectedRow();
 
-                } 
+                if (selectedRow != -1) {
+                    int modelRow = table.convertRowIndexToModel(selectedRow); // fix for sorted table
+                    String sn = table.getModel().getValueAt(modelRow, 0).toString();
+                    String acc = jaccount.getText().replace("User: ", "");
+
+                    if (actionType.equals("Borrow")) {
+                        jborrow borrow = new jborrow(acc, sn, parent);
+                        borrow.setVisible(true);
+                    } else if (actionType.equals("Return")) {
+                        String recorderName = JOptionPane.showInputDialog(parent, "Enter name to record return:", "Record Return", JOptionPane.PLAIN_MESSAGE);
+
+                        if (recorderName != null && !recorderName.trim().isEmpty()) {
+                            try (Connection conn = jtransaction.DatabaseConnection.connectDB()) {
+                                // Insert into tblrecords
+                                String updateQuery = "INSERT INTO tblrecords (sn, fd, cat, ad, qt, snum, name, depart, bor_date, due_date, ret_date, recordedby) " +
+                                                     "SELECT sn, fd, cat, ad, qt, snum, name, depart, bor_date, due_date, ?, ? FROM tblborrow WHERE sn = ?";
+                                PreparedStatement stmt = conn.prepareStatement(updateQuery);
+                                stmt.setString(1, java.time.LocalDate.now().toString()); // current date
+                                stmt.setString(2, recorderName);
+                                stmt.setString(3, sn);
+
+                                int rows = stmt.executeUpdate();
+
+                                if (rows > 0) {
+                                    // ✅ Update tblbooks rm to AVAILABLE
+                                    String updateBook = "UPDATE tblbooks SET rm = 'AVAILABLE' WHERE sn = ?";
+                                    PreparedStatement updateStmt = conn.prepareStatement(updateBook);
+                                    updateStmt.setString(1, sn);
+                                    updateStmt.executeUpdate();
+
+                                    // 🔴 Delete from tblborrow
+                                    String deleteQuery = "DELETE FROM tblborrow WHERE sn = ?";
+                                    PreparedStatement delStmt = conn.prepareStatement(deleteQuery);
+                                    delStmt.setString(1, sn);
+                                    delStmt.executeUpdate();
+
+                                    JOptionPane.showMessageDialog(parent, "Return recorded successfully.");
+                                    parent.populateTable2(); // refresh borrowed list
+                                    parent.populateTable3(); // refresh records
+                                } else {
+                                    JOptionPane.showMessageDialog(parent, "Failed to record return.");
+                                }
+
+                            } catch (Exception e) {
+                                JOptionPane.showMessageDialog(parent, "Database Error:\n" + e.getMessage());
+                            }
+                        } else {
+                            JOptionPane.showMessageDialog(parent, "Recording name is required.");
+                        }
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(null, "⚠️ No row selected!", "Error", JOptionPane.WARNING_MESSAGE);
+                }
             }
+
             isPushed = false;
             return label;
         }
@@ -361,6 +400,8 @@ public class jtransaction extends javax.swing.JFrame {
             return super.stopCellEditing();
         }
     }
+
+
 
 
 
@@ -410,14 +451,14 @@ private void updateTableHeaders3() {
         setTitle("LibInven");
         setBackground(new java.awt.Color(51, 204, 0));
         setUndecorated(true);
-        setPreferredSize(new java.awt.Dimension(1132, 677));
+        setPreferredSize(new java.awt.Dimension(1149, 665));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        jPanel2.setPreferredSize(new java.awt.Dimension(1132, 677));
+        jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(null));
+        jPanel2.setPreferredSize(new java.awt.Dimension(1149, 665));
 
         jPanel3.setBackground(new java.awt.Color(0, 102, 0));
-        jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jPanel3.setPreferredSize(new java.awt.Dimension(909, 645));
 
         jaccount.setFont(new java.awt.Font("Courier New", 1, 18)); // NOI18N
@@ -437,7 +478,7 @@ private void updateTableHeaders3() {
         jLabel2.setText("T R A N S A C T I O N");
 
         btnhide.setToolTipText("");
-        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnhide.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnhide.setFocusable(false);
         btnhide.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnhide.addActionListener(new java.awt.event.ActionListener() {
@@ -446,7 +487,7 @@ private void updateTableHeaders3() {
             }
         });
 
-        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        btnclose.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         btnclose.setFocusable(false);
         btnclose.setMargin(new java.awt.Insets(5, 5, 5, 5));
         btnclose.addActionListener(new java.awt.event.ActionListener() {
@@ -484,15 +525,15 @@ private void updateTableHeaders3() {
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 831, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(29, Short.MAX_VALUE))
+                .addComponent(jScrollPane1)
+                .addContainerGap())
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 471, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(36, Short.MAX_VALUE))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 485, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Available Books", jPanel4);
@@ -526,15 +567,15 @@ private void updateTableHeaders3() {
             jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 831, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(29, Short.MAX_VALUE))
+                .addComponent(jScrollPane2)
+                .addContainerGap())
         );
         jPanel5Layout.setVerticalGroup(
             jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 471, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(36, Short.MAX_VALUE))
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 485, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Borrowed Books", jPanel5);
@@ -579,15 +620,15 @@ private void updateTableHeaders3() {
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel6Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 831, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(29, Short.MAX_VALUE))
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel6Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 471, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(36, Short.MAX_VALUE))
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 485, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Log Records", jPanel6);
@@ -604,7 +645,7 @@ private void updateTableHeaders3() {
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jaccount)
                             .addComponent(lblclock))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 233, Short.MAX_VALUE)
                         .addComponent(jLabel2)
                         .addGap(297, 297, 297)
                         .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -620,28 +661,29 @@ private void updateTableHeaders3() {
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addComponent(jaccount)
-                                .addGap(18, 18, 18)
+                                .addGap(7, 7, 7)
                                 .addComponent(lblclock))
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addGap(14, 14, 14)
                                 .addComponent(jLabel2))))
                     .addComponent(btnhide, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnclose, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 548, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(23, Short.MAX_VALUE))
+                .addGap(14, 14, 14)
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(42, Short.MAX_VALUE))
         );
 
         jTabbedPane1.getAccessibleContext().setAccessibleName("Available Books");
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(null));
+        jPanel1.setPreferredSize(new java.awt.Dimension(211, 597));
 
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
 
         jdash.setText("DASHBOARD");
-        jdash.setSelected(true);
+        jdash.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jdash.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jdashActionPerformed(evt);
@@ -649,6 +691,7 @@ private void updateTableHeaders3() {
         });
 
         jinven.setText("INVENTORY");
+        jinven.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jinven.setFocusable(false);
         jinven.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -657,9 +700,12 @@ private void updateTableHeaders3() {
         });
 
         jtrans.setText("TRANSACTION");
+        jtrans.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jtrans.setEnabled(false);
+        jtrans.setSelected(true);
 
         jexit.setText("EXIT");
+        jexit.setBorder(javax.swing.BorderFactory.createLineBorder(null));
         jexit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jexitActionPerformed(evt);
@@ -672,15 +718,16 @@ private void updateTableHeaders3() {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jdash, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jinven, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jtrans, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jexit, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jexit, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jtrans, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jinven, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jdash, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(19, 19, 19))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -695,7 +742,7 @@ private void updateTableHeaders3() {
                 .addComponent(jtrans, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(37, 37, 37)
                 .addComponent(jexit, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -707,14 +754,14 @@ private void updateTableHeaders3() {
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(15, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 651, Short.MAX_VALUE)
                     .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
@@ -724,8 +771,8 @@ private void updateTableHeaders3() {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(6, 6, 6)
-                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, 1126, Short.MAX_VALUE))
+                .addGap(0, 0, 0)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -820,4 +867,4 @@ private void updateTableHeaders3() {
     public javax.swing.JTable tBorrowed;
     public javax.swing.JTable tLogRecords;
     // End of variables declaration//GEN-END:variables
-}
+    }
